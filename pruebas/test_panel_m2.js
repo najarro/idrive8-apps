@@ -89,6 +89,25 @@ test('minutos: nada inventado con el motor parado, sin calentarse o ya listo', (
 });
 
 /* ---------------- lecturas.js ---------------- */
+// donde pone el kit la página de 1600 x 520 (kit/runtime/display.js, _place)
+const ID8 = { full: true, w: 2880, h: 764, scale: 1.419, ox: 305, oy: 26 }, ID7 = { full: true, w: 1920, h: 720, scale: 1.164, ox: 71, oy: 95 };
+
+test('en iDrive 8 las tarjetas llegan a los dos lados, con el mismo margen', () => {
+    const m = require(path.join(APP, 'medidas'))(ID8), izq = m.x * ID8.scale + ID8.ox, der = ID8.w - ((m.x + m.ancho) * ID8.scale + ID8.ox);
+    assert(izq >= 24 && izq <= 40, 'izquierda ' + izq);
+    assert(Math.abs(izq - der) < 3, izq + ' / ' + der);
+});
+
+test('en iDrive 8 las tarjetas dejan ver la firma de la traduccion', () => {
+    // kit/runtime/display.js la escribe a 97 px con letra de 12
+    assert(require(path.join(APP, 'medidas'))(ID8).y * ID8.scale + ID8.oy >= 101);
+});
+
+test('sin sitio a los lados, la pagina normal', () => {
+    const medidas = require(path.join(APP, 'medidas')), normal = { x: 24, y: 44, ancho: 1552 };
+    [null, undefined, ID7, Object.assign({}, ID8, { full: false })].forEach((p) => assert.deepStrictEqual(medidas(p), normal));
+});
+
 const lecturas = () => require(path.join(APP, 'lecturas'));
 const log = { info() {}, warn() {}, error() {} };
 

@@ -2,7 +2,7 @@
   "id": "panel_m2",
   "title": "Panel M2",
   "description": "¿Listo para apretar? Mapa de MHD, turbo y temperaturas de aceite, refrigerante y caja en una pantalla. Solo lee.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "vendor": "custom",
   "loggingId": "OAM2",
   "iconGlyph": "M2",

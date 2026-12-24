@@ -23,6 +23,7 @@ En la Store: **Fuentes → Añadir fuente**, escribe `najarro/idrive8-apps` y el
 |---|---|
 | `apps/` | una carpeta por app; una nueva aparece sola en la Store |
 | `kit/` | piezas de [idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) (revisión `22643d8`), sin cambios |
+| `textos/` | Frases que le faltan al español del kit |
 | `tools/` | `compila.py` compila en el coche; `trae_kit.py` actualiza `kit/` |
 | `pruebas/` | `node pruebas/test_panel_m2.js` |
 

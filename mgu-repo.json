@@ -10,7 +10,7 @@
       "args": ["{id}"],
       "sdk": "oap-sdk",
       "output": "dist/{id}@{version}.tgz",
-      "shared": ["kit"]
+      "shared": ["kit", "textos"]
     }
   }
 }
