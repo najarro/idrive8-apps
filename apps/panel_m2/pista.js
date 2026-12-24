@@ -1,0 +1,69 @@
+'use strict';
+/**
+ * pista.js - el estilo de la app: colores, piezas inclinadas y cabecera.
+ *
+ *   texto(cv, s, x, y, tam, color, { der, centro, ancho, grande })   ancho: si no cabe, letra más pequeña; devuelve su ancho
+ *   pieza(cv, x, y, w, h, color, inclina)                            un rectángulo inclinado; w incluye la inclinación
+ *   tramos(cv, x, y, w, h, n, color(i))                              una barra de n trozos inclinados
+ *   cabecera.mapa = { numero, detalle } o null                       lo que enseña la cabecera a la derecha
+ */
+const G = require('./kit/gauges');
+const { THEMES } = require('./kit/themes');
+const { TEXTO, GRANDE } = require('./letras');
+
+const HIELO = '#62c8ff', ROJO = '#ff4438', VERDE = '#2fd27a', VERDE_APAGADO = '#134a2e', RAYA = '#2a303b';
+
+/* los colores que se eligen en Ajustes (app.json, "theme"); el resto lo usan las páginas del kit */
+const BASE = Object.assign({}, THEMES.m_tricolour, { bg: '#000000', text: '#ffffff', dim: '#8d96a5', track: '#1c222d', cold: HIELO, crit: ROJO, pico: ROJO });
+const tema = (name, c, mas) => Object.assign({}, BASE, { name, accent: c, sel: c, bar: c, selText: '#ffffff' }, mas);
+THEMES.azul = tema('Azul', '#2f6bff');
+THEMES.rojo = tema('Rojo', '#e5322d', { pico: '#ffffff' });
+THEMES.verde = tema('Verde', '#17b978', { selText: '#04140c' });
+THEMES.plata = tema('Plata', '#b9c4d6', { selText: '#10141b' });
+
+function texto(cv, s, x, y, tam, color, o) {
+    o = o || {};
+    const f = { font: o.grande ? GRANDE : TEXTO, literal: !o.traduce };
+    if (o.ancho) tam *= Math.min(1, o.ancho / cv.textWidth(s, tam, f));
+    f.align = o.der ? 'right' : o.centro ? 'center' : 'left';
+    return cv.text(s, x, y, tam, color, f);
+}
+
+function pieza(cv, x, y, w, h, color, inclina) {
+    cv.quad([[x + inclina, y], [x + w, y], [x + w - inclina, y + h], [x, y + h]], color);
+}
+
+function tramos(cv, x, y, w, h, n, color) {
+    const k = h * 0.35, paso = (w - k) / n;
+    for (let i = 0; i < n; i++) pieza(cv, x + i * paso, y, paso - 5 + k, h, color(i), k);
+}
+
+/**
+ * Las pestañas a la izquierda y el mapa de MHD a la derecha, en una franja de alto h. margen: el de la página.
+ * Devuelve dónde acaba; deja en cv.tabRects dónde se toca cada pestaña, como la del kit.
+ */
+function cabecera(cv, t, x, y, w, h, margen, pestanas, sel, avisos) {
+    const u = h / 80, base = (tam) => y + h / 2 + tam * 0.35;
+    cv.fillRect(x, y, w, h, t.bg);
+    let px = x + margen;
+    cv.tabRects = [];
+    pestanas.forEach((p, i) => {
+        const pw = cv.textWidth(p, 46 * u, { font: TEXTO }) + 92 * u;
+        if (i === sel) pieza(cv, px, y + 8 * u, pw, 64 * u, t.sel, 21 * u);
+        texto(cv, p, px + pw / 2, base(46 * u), 46 * u, i === sel ? t.selText : t.dim, { centro: true, traduce: true });
+        cv.tabRects.push({ i, x: px, y, w: pw, h });
+        px += pw + 16 * u;
+    });
+    (avisos || []).forEach((a) => { px += 20 * u; px += texto(cv, a.text, px, base(36 * u), 36 * u, t.text); });
+    const m = cabecera.mapa, fin = x + w - margen;
+    const nm = texto(cv, m ? 'Mapa ' + m.numero : 'Mapa sin dato', fin, base(50 * u), 50 * u, m ? t.text : t.dim, { der: true });
+    if (m && m.detalle) texto(cv, m.detalle, fin - nm - 32 * u, base(42 * u), 42 * u, t.dim, { der: true, ancho: fin - nm - 72 * u - px });
+    return x + w;
+}
+cabecera.mapa = null;
+
+// con la pantalla completa, la franja la pinta el kit llamando a G.header, en píxeles de la pantalla
+const MARGEN_PX = 57;
+G.header = (cv, t, x, y, w, h, titulo, pestanas, sel, avisos) => cabecera(cv, t, x, y, w, h, MARGEN_PX, pestanas || [], sel, avisos);
+
+module.exports = { texto, pieza, tramos, cabecera, HIELO, ROJO, VERDE, VERDE_APAGADO, RAYA };

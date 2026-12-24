@@ -44,5 +44,6 @@
   "Press again within 5 s to reset. Your settings now are kept in Settings history.": "Pulsa otra vez antes de 5 s para borrarlos. Los de ahora quedan en el historial de ajustes.",
   "Settings reset to defaults": "Ajustes de fábrica puestos",
   "changed; the old ones are in Settings history). Now Try normal start again.": "cambiados; los de antes están en el historial). Ahora, vuelve a arrancar normal.",
-  "Log as QR": "Registro en QR"
+  "Log as QR": "Registro en QR",
+  "Next": "Siguiente"
 }

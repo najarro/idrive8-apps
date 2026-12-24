@@ -10,10 +10,13 @@
  * Los límites son los de la app Warm-Up del kit, no cifras oficiales de BMW.
  */
 const CLAVES = ['aceite', 'refrigerante', 'caja'];
+const NOMBRE = { aceite: 'Aceite', refrigerante: 'Refrigerante', caja: 'Caja' };
+const AJUSTE = { aceite: 'listoAceite', refrigerante: 'listoRefrigerante', caja: 'listoCaja' };      // app.json
 const CALIENTE = { aceite: 135, refrigerante: 118, caja: 125 };     // °C
 // una vez alcanzado un estado, hace falta pasarse un poco para salir de él: rondando el límite no parpadea
 const VUELVE_A_FRIO = 5, DEJA_DE_QUEMAR = 3;
 const EL = { aceite: 'el aceite', refrigerante: 'el refrigerante', caja: 'la caja' };
+const SOLO = { aceite: 'aceite', refrigerante: 'refrigerante', caja: 'caja' };
 const DEL = { aceite: 'del aceite', refrigerante: 'del refrigerante', caja: 'de la caja' };
 
 const esNum = (v) => typeof v === 'number' && isFinite(v);
@@ -37,7 +40,7 @@ function veredicto(estados) {
     if (calientes.length) return { palabra: 'DEMASIADO CALIENTE', estado: 'caliente', motivo: 'Baja el ritmo hasta que se enfríe ' + lista(calientes, EL, ' y '), nota: '', frias };
     // el aceite es lo que manda: sin él no hay veredicto
     if (estados.aceite === 'sindato') return { palabra: 'SIN DATOS', estado: 'sindato', motivo: 'No llega la temperatura del aceite', nota: '', frias };
-    if (frias.length) return { palabra: 'TODAVÍA NO', estado: 'frio', motivo: 'Falta calentar ' + lista(frias, EL, ' y '), nota, frias };
+    if (frias.length) return { palabra: 'TODAVÍA NO', estado: 'frio', motivo: frias.length > 1 ? 'Faltan ' + lista(frias, SOLO, ' y ') : 'Falta ' + EL[frias[0]], nota, frias };
     return { palabra: 'LISTO', estado: 'listo', motivo: nota ? 'Lo demás a temperatura' : 'Todo a temperatura', nota, frias };
 }
 
@@ -76,4 +79,4 @@ class Ritmo {
     }
 }
 
-module.exports = { CLAVES, CALIENTE, estadoTemp, veredicto, Ritmo };
+module.exports = { CLAVES, NOMBRE, AJUSTE, CALIENTE, estadoTemp, veredicto, Ritmo };

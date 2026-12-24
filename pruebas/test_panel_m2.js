@@ -1,5 +1,5 @@
 'use strict';
-// Panel M2: la decision (estado.js) y las lecturas (lecturas.js), sin coche ni SDK:
+// Panel M2: la decision (estado.js), las lecturas (lecturas.js) y el dibujo (panel.js, ajustes.js), sin coche ni SDK:
 //   node pruebas/test_panel_m2.js
 
 const assert = require('assert');
@@ -54,14 +54,14 @@ test('LISTO avisa del dato que falta', () => {
 test('TODAVIA NO dice que falta', () => {
     const v = veredicto({ aceite: 'frio', refrigerante: 'listo', caja: 'frio' });
     assert.strictEqual(v.palabra, 'TODAVÍA NO');
-    assert.strictEqual(v.motivo, 'Falta calentar el aceite y la caja');
+    assert.strictEqual(v.motivo, 'Faltan aceite y caja');
     assert.deepStrictEqual(v.frias, ['aceite', 'caja']);
-    assert.strictEqual(veredicto({ aceite: 'frio', refrigerante: 'frio', caja: 'frio' }).motivo, 'Falta calentar el aceite, el refrigerante y la caja');
+    assert.strictEqual(veredicto({ aceite: 'frio', refrigerante: 'frio', caja: 'frio' }).motivo, 'Faltan aceite, refrigerante y caja');
 });
 
 test('lo que falta por saber va aparte de lo que falta por calentar', () => {
     const v = veredicto({ aceite: 'frio', refrigerante: 'listo', caja: 'sindato' });
-    assert.deepStrictEqual([v.motivo, v.nota], ['Falta calentar el aceite', 'sin dato de la caja']);
+    assert.deepStrictEqual([v.motivo, v.nota], ['Falta el aceite', 'sin dato de la caja']);
 });
 
 test('sin aceite no hay veredicto, pero el calor manda', () => {
@@ -88,26 +88,216 @@ test('minutos: nada inventado con el motor parado, sin calentarse o ya listo', (
     assert.strictEqual(new Ritmo().minutos('caja', null, 60, { rpm: 2000, speed: 60 }), null);
 });
 
-/* ---------------- lecturas.js ---------------- */
+/* ---------------- medidas.js ---------------- */
 // donde pone el kit la página de 1600 x 520 (kit/runtime/display.js, _place)
 const ID8 = { full: true, w: 2880, h: 764, scale: 1.419, ox: 305, oy: 26 }, ID7 = { full: true, w: 1920, h: 720, scale: 1.164, ox: 71, oy: 95 };
+const medidas = require(path.join(APP, 'medidas'));
 
-test('en iDrive 8 las tarjetas llegan a los dos lados, con el mismo margen', () => {
-    const m = require(path.join(APP, 'medidas'))(ID8), izq = m.x * ID8.scale + ID8.ox, der = ID8.w - ((m.x + m.ancho) * ID8.scale + ID8.ox);
-    assert(izq >= 24 && izq <= 40, 'izquierda ' + izq);
+test('en iDrive 8 se llega a los dos lados, con el margen de la cabecera', () => {
+    const m = medidas(ID8), izq = m.x * ID8.scale + ID8.ox, der = ID8.w - ((m.x + m.ancho) * ID8.scale + ID8.ox);
+    assert(Math.abs(izq - 57) < 3, 'izquierda ' + izq);
     assert(Math.abs(izq - der) < 3, izq + ' / ' + der);
 });
 
-test('en iDrive 8 las tarjetas dejan ver la firma de la traduccion', () => {
-    // kit/runtime/display.js la escribe a 97 px con letra de 12
-    assert(require(path.join(APP, 'medidas'))(ID8).y * ID8.scale + ID8.oy >= 101);
-});
-
 test('sin sitio a los lados, la pagina normal', () => {
-    const medidas = require(path.join(APP, 'medidas')), normal = { x: 24, y: 44, ancho: 1552 };
-    [null, undefined, ID7, Object.assign({}, ID8, { full: false })].forEach((p) => assert.deepStrictEqual(medidas(p), normal));
+    [null, undefined, ID7, Object.assign({}, ID8, { full: false })].forEach((p) => assert.deepStrictEqual(medidas(p), { x: 40, ancho: 1520 }));
 });
 
+/* ---------------- dibujo ---------------- */
+// lo que la compilacion pone en el kit: el español, con las frases de textos/es.json, y la firma de la traduccion
+const lee = (...p) => JSON.parse(require('fs').readFileSync(path.join(ROOT, ...p), 'utf8'));
+const SPEC = lee('apps', 'panel_m2', 'app.json'), FIRMA = lee('kit', 'localization', 'credit.es.json').corner;
+require.cache[path.join(KIT, 'locale.json')] = { id: 'locale', loaded: true, exports: {
+    language: 'es', strings: Object.assign(lee('kit', 'runtime', 'locales', 'es.json'), lee('textos', 'es.json')), credit: FIRMA } };
+const { Recorder } = require(path.join(KIT, 'record')), fonts = require(path.join(KIT, 'fonts')), G = require(path.join(KIT, 'gauges'));
+const { theme, THEMES } = require(path.join(KIT, 'themes')), { listSheet } = require(path.join(KIT, 'sheet')), kitpages = require(path.join(KIT, 'kitpages'));
+const { TEXTO, GRANDE } = require(path.join(APP, 'letras')), pinta = require(path.join(APP, 'panel')), ajustes = require(path.join(APP, 'ajustes'));
+
+/** Un lienzo que apunta cada texto y su sitio. lugar: ID8 o null (la pantalla de BMW). */
+function lienzo(lugar, w, h) {
+    const cv = new Recorder(w || 1600, h || 520, { textScale: lugar && !w ? lugar.scale : 1 }), text = cv.text;
+    cv.place = lugar; cv.own = !!lugar; cv.chrome = lugar ? { tabs: null } : null;
+    cv.textos = [];
+    cv.text = function (s, x, y, tam, c, o) {
+        const an = text.call(cv, s, x, y, tam, c, o), f = fonts.get((o && o.font) || 'label', tam * cv.textScale, String(s));
+        const x0 = o && o.align === 'right' ? x - an : o && o.align === 'center' ? x - an / 2 : x;
+        const visto = o && o.literal ? String(s) : require(path.join(KIT, 'i18n')).t(s);
+        cv.textos.push({ s: visto, x: x0, y: y - tam * 0.7, w: an, h: tam * 0.7, tam, faltan: Array.from(visto).filter((l) => !f.glyphs[l.codePointAt(0)]), font: o && o.font });
+        return an;
+    };
+    return cv;
+}
+/** Nada fuera de la pantalla, ningun texto sobre otro, ninguna letra que no exista ni demasiado pequeña. */
+function repasa(cv, donde, izq, der, minimo) {
+    cv.textos.forEach((a, i) => {
+        // (la firma la escribe el kit con sus letras en español, que pone la compilacion)
+        if (a.s !== FIRMA) assert.deepStrictEqual(a.faltan, [], donde + ': letras que faltan en «' + a.s + '»');
+        assert(a.x >= izq - 0.5 && a.x + a.w <= der + 0.5 && a.y + a.h <= cv.h, donde + ': se sale «' + a.s + '» ' + [a.x, a.x + a.w, a.y + a.h].map(Math.round));
+        assert(a.tam >= minimo, donde + ': demasiado pequeño «' + a.s + '» ' + a.tam.toFixed(1));
+        cv.textos.slice(i + 1).forEach((b) => assert(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, donde + ': «' + a.s + '» pisa «' + b.s + '»'));
+    });
+}
+const LADOS = [[ID8, 'iDrive 8', -174, 1774], [null, 'pantalla de BMW', 40, 1560]];
+const VALOR = { sindato: null, frio: 17, listo: 98, caliente: 136 };
+
+test('la pantalla principal, en todos los estados y en los dos anchos', () => {
+    const E = Object.keys(VALOR);
+    let vistas = 0;
+    LADOS.forEach(([lugar, nombre, izq, der]) => E.forEach((a) => E.forEach((r) => E.forEach((c) => [null, 1, 45].forEach((minutos) => {
+        const e = { aceite: a, refrigerante: r, caja: c }, aviso = veredicto(e), cv = lienzo(lugar);
+        pinta(cv, theme('azul'), {
+            demo: true, aviso, minutos: aviso.estado === 'frio' ? minutos : null, turbo: minutos ? -0.62 : null, maxima: minutos ? 1.5 : null, toque: cv.own ? () => {} : null,
+            mapa: minutos ? { numero: 2, detalle: '98 RON · 100 %' } : null,
+            temps: Object.keys(e).map((k) => ({ clave: k, valor: VALOR[e[k]], estado: e[k], listo: 80 })),
+        });
+        const donde = nombre + ' ' + [a, r, c, minutos];
+        if (!lugar) cv.text(FIRMA, 1600 - 96, 25, 12, '#fff', { align: 'right', font: 'label' });       // donde la pone el kit
+        const firma = cv.textos.filter((x) => x.s === FIRMA);
+        firma.forEach((x) => { x.tam = 99; });
+        repasa(cv, donde, izq, der, lugar ? 24 : 15);
+        assert(cv.textos.some((x) => x.s === aviso.palabra && x.font === GRANDE), donde);
+        vistas++;
+    })))));
+    assert.strictEqual(vistas, 384);
+});
+
+test('las palabras grandes se leen: LISTO y TODAVIA NO a lo grande, DEMASIADO CALIENTE a la mitad o mas', () => {
+    const tam = (e) => { const cv = lienzo(ID8); pinta(cv, theme('azul'), { aviso: veredicto(e), turbo: 0, maxima: 0, mapa: null, temps: [] }); return cv.textos.find((x) => x.font === GRANDE).tam; };
+    assert(tam({ aceite: 'listo', refrigerante: 'listo', caja: 'listo' }) > 160);
+    assert(tam({ aceite: 'frio', refrigerante: 'listo', caja: 'listo' }) > 160);
+    assert(tam({ aceite: 'caliente', refrigerante: 'listo', caja: 'listo' }) > 86);
+});
+
+test('con todas las apps paradas, la franja roja del kit no tapa nada ni se le quita el toque', () => {
+    LADOS.forEach(([lugar, nombre, izq, der]) => ['listo', 'frio', 'caliente', 'sindato'].forEach((e) => {
+        const cv = lienzo(lugar);
+        pinta(cv, theme('azul'), { parado: true, aviso: veredicto({ aceite: e, refrigerante: e, caja: e }), minutos: 45, turbo: -0.62, maxima: 1.5, toque() {}, mapa: null, temps: [] });
+        const cabeza = lugar ? 0 : 38;                       // (sin la cabecera)
+        cv.textos = cv.textos.filter((x) => x.y + x.h > cabeza);
+        repasa(cv, nombre + ' parado ' + e, izq, der, lugar ? 24 : 15);
+        cv.textos.forEach((x) => assert(x.y > 106, x.s));    // kitpages.js, banner: de 50 a 106
+        cv.targets.forEach((q) => assert(q.y > 106, q.key));
+    }));
+});
+
+test('la cabecera: pestañas que se tocan, el mapa a la derecha y la firma a la vista', () => {
+    const { cabecera } = require(path.join(APP, 'pista')), cv = lienzo(ID8, 2880, 764);
+    cabecera.mapa = { numero: 2, detalle: '98 RON · 100 %' };
+    // como la llama display.js en iDrive 8, y luego la firma
+    assert.strictEqual(G.header(cv, theme('azul'), 0, 0, 2880, 80, 'Panel M2', ['Panel', 'Settings'], 1, [{ text: 'DEMO' }], true, true), 2880);
+    cv.text(FIRMA, 2880 - 18, 97, 12, '#ffffff40', { align: 'right', font: 'label' });
+    assert.deepStrictEqual(cv.textos.map((x) => x.s), ['Panel', 'Ajustes', 'DEMO', 'Mapa 2', '98 RON · 100 %', FIRMA]);
+    assert.deepStrictEqual(cv.tabRects.map((r) => r.i), [0, 1]);
+    cv.tabRects.forEach((r) => assert(r.w >= 150 && r.h === 80));
+    repasa(cv, 'cabecera', 57, 2880 - 17, 12);
+    // el texto mas alto de la pagina empieza por debajo de la firma
+    const p = lienzo(ID8);
+    pinta(p, theme('azul'), { aviso: veredicto({ aceite: 'frio', refrigerante: 'frio', caja: 'frio' }), turbo: 1, maxima: 1.5, toque() {}, mapa: null, temps: [] });
+    p.textos.forEach((x) => assert(x.y * ID8.scale + ID8.oy >= 101, x.s));
+});
+
+/** Los Ajustes como los abre el kit: su hoja, con sus filas, dentro de la nuestra. */
+function abreAjustes(historia) {
+    historia = historia || [];
+    const vueltas = [], valores = {}, cambios = [], panic = { on: false, set(v) { this.on = v; } };
+    SPEC.settings.forEach((s) => { valores[s.key] = s.default; });
+    const settings = {
+        schema: SPEC.settings, get: (k) => valores[k], item: (k) => SPEC.settings.find((s) => s.key === k),
+        set(k, v, quien) { valores[k] = v; cambios.push([k, v, quien]); }, display: (k) => valores[k] + ' °C', history: () => historia,
+        restore(i) { vueltas.push(i); return []; },
+    };
+    const filas = kitpages.kitRows({ panic, saved: () => settings }), qr = { draw: () => [], back: () => 'close' };
+    const delKit = listSheet(settings, null, { version: '1', first: filas.first, extra: () => filas.rows().concat([{ label: 'QR log', value: 'x', open: () => qr }]) });
+    delKit.settings = true;
+    return { hoja: ajustes(delKit, settings, () => ID8, '10.20.30'), delKit, valores, cambios, panic, qr, vueltas };
+}
+const dibuja = (hoja, t) => { const cv = lienzo(ID8); cv.place = undefined; cv.zonas = hoja.draw(cv, theme(t || 'azul')); return cv; };
+
+test('ajustes: todo cabe, nada se pisa y se toca sin apuntar', () => {
+    const { hoja } = abreAjustes();
+    Object.keys(THEMES).filter((k) => THEMES[k].pico).forEach((t) => {
+        const cv = dibuja(hoja, t);
+        repasa(cv, 'ajustes ' + t, -174, 1774, 22);
+        cv.textos.forEach((x) => assert(x.y * ID8.scale + ID8.oy >= 101, x.s));
+        // 200 px de la pantalla del M2 son una pulgada: 1 cm de alto por lo menos; y ninguna zona sobre otra
+        cv.zonas.forEach((z, i) => {
+            assert(z.h * ID8.scale >= 78 && z.w * ID8.scale >= 150, JSON.stringify(z));
+            cv.zonas.slice(i + 1).forEach((q) => assert(z.x + z.w <= q.x + 20 || q.x + q.w <= z.x + 20 || z.y + z.h <= q.y || q.y + q.h <= z.y, JSON.stringify([z, q])));
+        });
+    });
+});
+
+test('ajustes: un toque cambia el valor y queda en el historial como tuyo', () => {
+    const { hoja, valores, cambios } = abreAjustes(), cv = dibuja(hoja);
+    // aceite 7, refrigerante 6, caja 5, demostracion 3, color 4, historial, QR y parar
+    assert.strictEqual(cv.zonas.length, 28);
+    cv.zonas[4].act(); cv.zonas[13].act(); cv.zonas[19].act(); cv.zonas[22].act();
+    assert.deepStrictEqual(cambios, [['listoAceite', 85, 'user'], ['listoCaja', 40, 'user'], ['demo', 'auto', 'user'], ['theme', 'rojo', 'user']]);
+    cv.zonas[4].act();
+    assert.strictEqual(cambios.length, 4);                  // tocar el que ya esta no es un cambio
+    assert.strictEqual(valores.listoRefrigerante, 80);
+});
+
+test('ajustes: historial y QR abren la pagina del kit y se vuelve de ella', async () => {
+    const { hoja, delKit, qr } = abreAjustes(), z = dibuja(hoja).zonas;
+    z[25].act();
+    assert.strictEqual(delKit.child.title, 'Settings history');
+    assert.strictEqual(await hoja.back(), null);            // vuelve a los ajustes, no a la pantalla
+    assert.strictEqual(delKit.child, null);
+    z[26].act();
+    assert.strictEqual(delKit.child, qr);
+    await hoja.back();
+    assert.strictEqual(hoja.back(), 'close');
+});
+
+test('historial: diez cambios a todo el ancho, y se vuelve atras con dos toques', async () => {
+    const uno = (i) => ({ at: Date.UTC(2026, 11, 24, 22, i), by: ['user', 'app', 'rollback', 'reset'][i % 4], before: {},
+        changes: [{ key: 'listoRefrigerante', from: 80, to: 85 }].concat(i % 2 ? [{ key: 'theme', from: 'azul', to: 'rojo' }] : []) });
+    const { hoja, vueltas, delKit } = abreAjustes(Array.from({ length: 10 }, (_, i) => uno(i)));
+    dibuja(hoja).zonas[25].act();
+    let cv = dibuja(hoja);
+    repasa(cv, 'historial', -174, 1774, 22);
+    assert.strictEqual(cv.zonas.length, 12);                // solo mis cambios, volver y diez
+    cv.zonas.forEach((z) => assert(z.h * ID8.scale >= 78, JSON.stringify(z)));
+    cv.zonas[4].act();
+    assert.deepStrictEqual(vueltas, []);
+    cv = dibuja(hoja);
+    assert(cv.textos.some((x) => /otra vez/.test(x.s)));
+    cv.zonas[4].act();
+    assert.deepStrictEqual(vueltas, [2]);
+    cv.zonas[0].act();
+    assert.strictEqual(dibuja(hoja).zonas.length, 5);       // tres eran mios
+    await dibuja(hoja).zonas[1].act();
+    assert.strictEqual(delKit.child, null);
+    const vacio = abreAjustes().hoja;
+    dibuja(vacio).zonas[25].act();
+    repasa(dibuja(vacio), 'historial vacio', -174, 1774, 22);
+});
+
+test('ajustes: parar todas las apps pide dos toques', () => {
+    const { hoja, panic } = abreAjustes(), z = dibuja(hoja).zonas;
+    z[27].act();
+    assert.strictEqual(panic.on, false);
+    assert(dibuja(hoja).textos.some((x) => /otra vez/.test(x.s)));
+    z[27].act();
+    assert.strictEqual(panic.on, true);
+    repasa(dibuja(hoja), 'parado', -174, 1774, 22);
+});
+
+test('ajustes: con el mando se llega a todo', () => {
+    const { hoja, valores } = abreAjustes();
+    dibuja(hoja);
+    assert.strictEqual(hoja.press(), null);                 // sin girar aun, pulsar no cambia nada
+    hoja.move(1); hoja.press();
+    assert.strictEqual(valores.listoAceite, 60);
+    assert.strictEqual(hoja.top(), true);
+    for (let i = 0; i < 60; i++) hoja.move(1);
+    dibuja(hoja); hoja.move(-8); hoja.press();
+    assert.strictEqual(valores.demo, 'auto');
+    assert.strictEqual(hoja.top(), false);
+});
+
+/* ---------------- lecturas.js ---------------- */
 const lecturas = () => require(path.join(APP, 'lecturas'));
 const log = { info() {}, warn() {}, error() {} };
 
