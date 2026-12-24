@@ -1,0 +1,5 @@
+# software de BMW: lo pone la pantalla del coche al compilar, nunca se sube
+oap-sdk/
+dist/
+node_modules/
+__pycache__/
