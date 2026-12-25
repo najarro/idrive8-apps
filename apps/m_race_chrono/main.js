@@ -39,7 +39,9 @@ function cadaSegundo(log, fn) {
 }
 
 async function background(bg) {
-    const { log, settings, signals } = bg, quitaPrueba = () => { if (settings.get('prueba') === 'on') settings.set('prueba', 'off', 'app'); };
+    const { log, settings, signals } = bg;
+    // lo que no debe seguir puesto otro día: con la demostración, en pista se verían tiempos inventados
+    const quitaPrueba = () => ['prueba', 'demo'].filter((k) => settings.get(k) === 'on').forEach((k) => settings.set(k, 'off', 'app'));
     quitaPrueba();
     const circuitos = lista((m) => log.warn(m)), almacen = new Almacen({ dir: path.join(bg.dataDir, CARPETA), log });
     const director = new Director({

@@ -4,7 +4,7 @@
  * se ha dado una vuelta.
  *
  *   const a = new Aprende(CONDICIONES);
- *   a.posicion(fix)     { lat, lon, rumbo, largo } con la meta donde más se corre, o null
+ *   a.posicion(fix)     { lat, lon, rumbo, largo, radio } con la meta donde más se corre, o null
  *   a.recorrido()       las posiciones desde que empezó: sirven para contar las vueltas ya dadas
  *   a.olvida()          empieza de cero
  *
@@ -60,7 +60,8 @@ class Aprende {
         let m = desde;
         for (let k = desde; k < i; k++) if (fixes[k].v > fixes[m].v) m = k;
         if (fixes[m].v * KMH < this.c.kmh) return null;
-        return { lat: fixes[m].lat, lon: fixes[m].lon, rumbo: brujula(rumbo(puntos[m - 1], puntos[m])), largo: fixes[i].odo - fixes[desde].odo };
+        const radio = puntos.slice(desde).reduce((r, p) => Math.max(r, Math.hypot(p.x - puntos[m].x, p.y - puntos[m].y)), 0);
+        return { lat: fixes[m].lat, lon: fixes[m].lon, rumbo: brujula(rumbo(puntos[m - 1], puntos[m])), largo: fixes[i].odo - fixes[desde].odo, radio: Math.round(radio) };
     }
 }
 

@@ -138,16 +138,16 @@ test('solo aprende circuitos con la app a la vista', async () => {
     a.pantalla.visible = false; a.pasa(1100); assert(!/lo aprendo/.test(a.dice()));
 });
 
-test('coche apagado: se cierra la sesion y se quita «probar fuera de circuito»', async () => {
-    const a = await arranca({ ajustes: { prueba: 'on' } });
-    assert.strictEqual(a.valores.prueba, 'off', 'al arrancar siempre está quitado');
+test('coche apagado: se cierra la sesion y se quitan «probar fuera de circuito» y la demostracion', async () => {
+    const a = await arranca({ ajustes: { prueba: 'on', demo: 'on' } });
+    assert.deepStrictEqual([a.valores.prueba, a.valores.demo], ['off', 'off'], 'al arrancar siempre están quitados');
     a.rueda(tanda(pista('jarama'), { semilla: 3, vueltas: 2, conHora: false }).fixes);
     assert.strictEqual(a.disco()[0].cerrada, false);
     const estado = (n) => a.manejadores[ESTADO].VehicleCondition({ statusConditionVehicle: n });
     estado(10); assert.strictEqual(a.disco()[0].cerrada, false);
     a.valores.prueba = 'off'; estado(5);
     assert.strictEqual(a.disco()[0].cerrada, true); assert.strictEqual(a.background.director.enCurso, null);
-    a.valores.prueba = 'on'; estado(3); assert.strictEqual(a.valores.prueba, 'off');
+    a.valores.prueba = 'on'; a.valores.demo = 'on'; estado(3); assert.deepStrictEqual([a.valores.prueba, a.valores.demo], ['off', 'off']);
 });
 
 test('sin señales del coche la app arranca y dice Sin GPS', async () => {
@@ -175,7 +175,7 @@ test('un fallo en lo que se hace cada segundo no tumba la app', async () => {
 });
 
 test('con «Parar todas las apps» la pagina deja sitio a la franja', async () => {
-    const a = await arranca({ ajustes: { demo: 'on' } });
+    const a = await arranca(); a.valores.demo = 'on';
     const alto = () => { a.dice(); return a.pantalla.cv.targets; };
     a.pantalla.tab(1, false); alto(); const antes = a.pantalla.cv.targets[0].y;
     a.panico.forEach((fn) => fn(true)); alto(); assert(antes < 200 && a.pantalla.cv.targets[0].y > antes + 50);

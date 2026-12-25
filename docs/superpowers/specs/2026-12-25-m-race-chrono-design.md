@@ -1,6 +1,6 @@
 # M Race Chrono: diseño
 
-**Estado:** aprobado el 25-12-2026 · Todavía no hay código.
+**Estado:** aprobado el 25-12-2026 · Programada la 0.1.0, sin probar en un coche. Tras la revisión cambiaron las secciones 4, 5, 7 y 8.
 
 ## 1. Qué es y para qué
 
@@ -77,7 +77,8 @@ no cuentan salen atenuadas, con el motivo: «Boxes», «Sin señal» o «Incompl
 **Copiar a USB**, que copia la sesión abierta, y **Borrar sesión**, que pide confirmación. Los dos están apagados con el coche en
 marcha. Al borrar la última sesión de un circuito aprendido se olvida también el circuito, por si aprendió uno que no lo era.
 
-**Ajustes.** Color, comparar con mi récord en vez de con hoy, probar fuera de circuito (sección 9) y datos de demostración.
+**Ajustes.** Color, comparar con mi récord en vez de con hoy, probar fuera de circuito (sección 9) y datos de demostración. Los dos últimos
+se quitan solos al apagar el coche.
 
 ## 5. Reglas del cronómetro
 
@@ -87,7 +88,7 @@ marcha. Al borrar la última sesión de un circuito aprendido se olvida también
 | Cruce de meta | a menos de 15 m del centro de la pista, en el sentido correcto y a más de 20 km/h | la A-1 pasa en paralelo a unos 50 m de la recta de Jarama y no debe contar; parado, el GPS baila y cruzaría solo |
 | Instante del cruce | se calcula entre las dos posiciones que rodean la meta, con la velocidad del coche | con una posición por segundo, a 200 km/h hay 55 m entre una y otra |
 | Boxes | 5 s seguidos a menos de 20 km/h, o cruzar la meta a menos de 80 km/h | el pit lane puede pasar a unos 10 m del centro de la pista: por posición no se distingue |
-| Sin señal | más de 3 s sin posición justo en la meta | el tiempo se enseña con «≈» y no cuenta |
+| Sin señal | más de 3 s sin posición justo en la meta, mensajes atascados al cruzarla o un salto en la hora del GPS | el tiempo se enseña con «≈» y no cuenta |
 | Incompleta | el recorrido no coincide con ningún trazado ya conocido y ninguna otra vuelta lo repite | atajos, salidas largas de pista o media vuelta |
 | Mismo trazado | dos vueltas que no se separan más de 20 m en ningún punto | un salto suelto del GPS no cuenta como separación |
 
@@ -102,7 +103,8 @@ marcha. Al borrar la última sesión de un circuito aprendido se olvida también
 - **Sectores:** tres partes de igual longitud sobre la referencia. No son los oficiales. Aparecen desde la segunda vuelta.
 - **Precisión:** se enseñan décimas; las centésimas serían falsas con este GPS. La vuelta aparece uno o dos segundos después de cruzar
   la meta, porque hace falta la posición siguiente. El tiempo es el del cruce, no el de cuando aparece.
-- **Sesión:** empieza en el primer cruce de meta. Acaba al alejarte más de 3 km, tras dos horas sin cruzar o al apagar el coche.
+- **Sesión:** empieza en el primer cruce de meta. Acaba al alejarte más de 3 km (en un circuito aprendido más grande, 1 km más allá de su
+  punto más lejano), tras dos horas sin cruzar o al apagar el coche.
 - **«Hoy»:** todas las sesiones del mismo día en ese circuito. Si apagas el coche entre tandas, tu mejor de hoy se mantiene.
 
 ## 6. Lista de circuitos
@@ -144,6 +146,8 @@ Con la app abierta en la pantalla, si el coche vuelve a pasar por el mismo sitio
 - **Meta:** se pone donde más corres. Con el recorrido guardado en memoria se calculan también las vueltas ya dadas.
 - **Después:** queda guardado como «Circuito nuevo · 3,2 km», con fecha. La próxima vez se reconoce como los de la lista y ya no hace
   falta tener la app abierta.
+- **Si no repites la vuelta, no se queda:** al acabar la sesión hacen falta dos vueltas iguales. Con menos se borran la sesión y el circuito:
+  cambiar de sentido en una autovía y volver a pasar por el mismo tramo también parece una vuelta.
 - **También es la red de seguridad de la lista:** si estás en un circuito conocido y das una vuelta sin cruzar su meta (otro trazado, o
   sentido contrario), aprende una meta para ese caso. También aquí hace falta la app abierta.
 
@@ -151,9 +155,10 @@ Esa meta puede no ser la oficial. Tus vueltas se comparan bien entre sí, pero n
 
 ## 8. GPS, datos y privacidad
 
-- **Fuente:** usa las que ya lee la Sonda. Prefiere la que trae su propia hora (frases NMEA); si no llega, la que más posiciones nuevas
-  dé. Nunca cambia de fuente a mitad de una vuelta. Si la pierde, la vuelta queda «Sin señal».
-- **Hora:** los tiempos se miden con la hora del GPS o con un reloj que solo avanza; el reloj del coche puede saltar.
+- **Fuente:** usa las que ya lee la Sonda. Prefiere la que trae su propia hora (frases NMEA) si da al menos una posición cada 2 segundos;
+  si no, la que más posiciones nuevas dé. Nunca cambia de fuente a mitad de una vuelta. Si la pierde, la vuelta queda «Sin señal».
+- **Hora:** los tiempos se miden con la hora del GPS o con un reloj que solo avanza; el reloj del coche puede saltar. Si la hora del GPS
+  salta, se nota porque los metros recorridos no salen. Por debajo de unos 35 km/h, un salto de 1 s o menos no se distingue.
 - **El GPS se trata como una pieza cambiable:** el cronómetro recibe «hora, posición, velocidad» y no sabe de dónde vienen. Así el Dragy
   Pro podría añadirse más adelante sin rehacer nada.
 - **Qué guarda, y dónde:** en la carpeta de datos de la app, dentro del coche: sesiones, vueltas, el recorrido de cada vuelta y los

@@ -3,7 +3,7 @@
  * almacen.js - lo que la app recuerda: sesiones, recorridos, trazados y circuitos aprendidos.
  *
  *   const a = new Almacen({ dir, log });       dir null: solo en memoria (demostración)
- *   a.sesiones()  a.guardaSesion(s)  a.borraSesion(id) -> { olvidado: nombre | null }
+ *   a.sesiones()  a.guardaSesion(s)  a.terminaSesion(s)  a.borraSesion(id) -> { olvidado: nombre | null }
  *   a.trazados(circuito)  a.guardaTrazados(circuito, trazados)  a.nombreTrazado(circuito, id)
  *   a.circuitos()  a.guardaCircuito(c)         solo los aprendidos
  *   a.recorrido(sesion, n)  a.guardaRecorrido(sesion, n, puntos)     puntos: { t, lat, lon, v, odo }
@@ -148,6 +148,13 @@ class Almacen {
             total -= this.archivos.bytes(x.n);
             this.archivos.borra(x.n);
         });
+    }
+
+    /** Se acabó: queda cerrada. Si en un circuito aprendido nadie ha repetido la vuelta, no era un circuito: fuera los dos. */
+    terminaSesion(s) {
+        const aprendido = this.aprendidos.some((c) => c.id === s.circuito), repetido = (this.losTrazados[deTrazados({ id: s.circuito })] || []).length > 0;
+        if (aprendido && !repetido && !s.prueba && this.mando()) this.borraSesion(s.id);
+        else this.guardaSesion(Object.assign({}, s, { cerrada: true }));
     }
 
     borraSesion(cual) {

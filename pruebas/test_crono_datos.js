@@ -33,6 +33,13 @@ test('circuitos: Almeria y Andalucia salen las dos y Jarama solo', () => {
     assert.deepStrictEqual(cercanos(lista(), { lat: 40.4168, lon: -3.7038 }), []);
 });
 
+test('circuitos: uno aprendido muy grande esta cerca aunque la meta quede a mas de 3 km', () => {
+    const c = { id: 'nuevo-1', nombre: 'Circuito nuevo', lat: 50, lon: 7, rumbo: 0 }, a = (km, radio) => cercanos([Object.assign({}, c, radio === undefined ? {} : { radio })], { lat: 50 + km / 111.32, lon: 7 }).length;
+    assert.deepStrictEqual([a(2.9), a(3.1), a(2.9, 600), a(3.1, 600)], [1, 0, 1, 0], 'los demás, 3 km');
+    assert.deepStrictEqual([a(7.7, 7000), a(8.1, 7000)], [1, 0], 'hasta 1 km más allá de su punto más lejano');
+    [-1, 1e9, '700', null].forEach((radio) => assert.deepStrictEqual(revisa([Object.assign({}, c, { radio })], () => 0), [], String(radio)));
+});
+
 test('circuitos: una entrada rota se salta y se dice cual', () => {
     const [bueno, otro] = lista(), avisos = [], cambia = (c, que) => Object.assign({}, c, que);
     const quedan = revisa([bueno, cambia(otro, { lat: '40' }), cambia(otro, { rumbo: 400 }), cambia(otro, { lon: NaN }), cambia(otro, { nombre: '' }), bueno, null, otro], (m) => avisos.push(m));

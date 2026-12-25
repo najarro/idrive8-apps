@@ -6,11 +6,11 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const { test, corre, app } = require('./comun');
-const { azar, pista, tanda } = require('./simulador');
+const { azar, pista, tanda, viaje } = require('./simulador');
 const { monta, conCoche, carpeta, log, MANANA } = require('./montaje');
 
-const { Almacen } = app('almacen');
-const ERROR_MS = 300, SI = () => true;
+const G = app('geo'), { Almacen } = app('almacen');
+const DIA = 86400000, ERROR_MS = 300, SI = () => true;
 
 /** Una tanda en Jarama y las vueltas que salen cuando nada falla, con t: cuándo empezó cada una. */
 function limpia(semilla) {
@@ -103,6 +103,39 @@ test('disco: con miles de recorridos guardados, hacer sitio no los suma uno por 
     let sumas = 0; const { archivos } = a, total = archivos.total.bind(archivos); archivos.total = () => { sumas++; return total(); };
     for (let n = 1; n <= 2000; n++) a.guardaRecorrido('s-1', n, punto);
     assert(total() <= 40000, String(total())); assert(sumas <= 2000, sumas + ' sumas para 2000 recorridos');
+});
+
+/* ---------------- circuitos aprendidos ---------------- */
+/** Un óvalo con esos semiejes, a una posición por segundo. */
+function ovalo(ancho, alto, vueltas) {
+    const p = G.plano({ lat: 50.34, lon: 6.95, rumbo: 0 }), esquinas = Array.from({ length: 721 }, (_, i) => i * Math.PI / 360);
+    const una = esquinas.slice(1).map((a) => p.latLon({ x: ancho * Math.cos(a), y: alto * Math.sin(a) * (1 + 0.15 * Math.sin(5 * a)) }));
+    return viaje(Array.from({ length: vueltas }, () => una).reduce((r, x) => r.concat(x), []), 170, 3);
+}
+
+test('circuito nuevo: uno de 20 km, con la meta a mas de 3 km de la otra punta, tambien se cronometra', () => {
+    const almacen = new Almacen({ dir: null, log }), fixes = ovalo(3900, 2500, 5), m = monta({ almacen, circuitos: [], pantalla: true }); m.da(fixes); m.d.apagado();
+    assert.deepStrictEqual(m.almacen.sesiones().map((s) => s.vueltas.length >= 3), [true]);
+    const luego = monta({ almacen, circuitos: [], empieza: MANANA + DIA }); luego.da(fixes);
+    assert.deepStrictEqual(almacen.sesiones().map((s) => [s.dia, s.vueltas.length >= 3]), [['2026-12-26', true], ['2026-12-25', true]]);
+    // y la sesión acaba al alejarse de verdad
+    const [c] = almacen.circuitos(), lejos = { lat: c.lat + 0.2, lon: c.lon }, z = fixes[fixes.length - 1];
+    luego.da(viaje([z, lejos], 100, 1, z.t + 1000)); assert.strictEqual(almacen.sesiones()[0].cerrada, true);
+});
+
+test('circuito nuevo: dar la vuelta por la autovia para volver a pasar no deja nada guardado', () => {
+    const p = G.plano({ lat: 41.8, lon: -4.2, rumbo: 0 });
+    const ruta = [[0, 0], [9000, 0], [9200, -150], [9000, -300], [3000, -300], [2800, -150], [3000, 0], [12000, 0]].map(([x, y]) => p.latLon({ x, y }));
+    const dir = carpeta(), m = monta({ dir, pantalla: true }); let rodando = false;
+    m.da(viaje(ruta, 118, 1), (e) => { rodando = rodando || e.fase === 'rodando'; }); m.d.apagado();
+    assert(rodando, 'el viaje sirve para la prueba: parece un circuito');
+    assert.deepStrictEqual([m.almacen.circuitos(), m.almacen.sesiones()], [[], []]);
+    assert.deepStrictEqual(['sesiones', 'recorridos'].map((d) => fs.readdirSync(path.join(dir, d))), [[], []]);
+    // lo mismo si se quedó abierta porque la app se cerró de golpe: se quita al empezar la siguiente
+    const roto = carpeta(); monta({ dir: roto, pantalla: true }).da(viaje(ruta, 118, 1).filter((f, i, l) => i < l.length - 60));
+    const antes = new Almacen({ dir: copia(roto), log }).circuitos().length, luego = monta({ dir: roto, empieza: MANANA + DIA });
+    luego.da(tanda(pista('jarama'), { semilla: 1, vueltas: 2 }).fixes);
+    assert.deepStrictEqual([antes, luego.almacen.circuitos(), luego.almacen.sesiones().map((s) => s.circuito)], [1, [], ['jarama']]);
 });
 
 corre();

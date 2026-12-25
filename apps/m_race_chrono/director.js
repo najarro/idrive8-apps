@@ -166,7 +166,7 @@ class Director {
     _estrena(meta, f) {
         const ahora = this.fecha().getTime(), junto = cercanos(this.circuitos, f)[0];
         const nombre = nombreLibre(junto ? junto.nombre + ' · otra meta' : 'Circuito nuevo · ' + enKm(meta.largo), this.almacen.circuitos().map((c) => c.nombre));
-        this.nuevo = { id: 'nuevo-' + ahora, nombre, lat: meta.lat, lon: meta.lon, rumbo: meta.rumbo, deLaLista: false, prueba: this.prueba, creado: ahora };
+        this.nuevo = { id: 'nuevo-' + ahora, nombre, lat: meta.lat, lon: meta.lon, rumbo: meta.rumbo, radio: meta.radio, deLaLista: false, prueba: this.prueba, creado: ahora };
         const donde = this._vigila(this.nuevo), recorrido = this.aprende.recorrido();
         this.aprende.olvida();
         this.cerca = this.cerca.concat(donde);

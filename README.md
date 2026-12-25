@@ -22,17 +22,17 @@ se cambian en Ajustes. **Por ahora solo está probada en el emulador, no en un c
 ![M Race Chrono en el emulador, con datos de demostración](capturas/m-race-chrono.png)
 
 Cronómetro de vueltas para circuito con el GPS del coche, sin móvil y sin pulsar nada en pista. Arranca con el coche, reconoce
-el circuito, abre la sesión al pasar por meta y guarda cada vuelta con sus tres sectores. Solo lee: no cambia nada en el coche.
+el circuito, abre la sesión al pasar por meta y guarda cada vuelta. Solo lee: no cambia nada en el coche.
 
-- **Crono:** el tiempo en marcha, la diferencia con tu mejor vuelta de hoy (o con tu récord, en Ajustes), los sectores, la última y
-  la mejor. Al cerrar una vuelta, su tiempo se queda 8 segundos.
+- **Crono:** el tiempo en marcha, la diferencia con tu mejor vuelta de hoy (o con tu récord, en Ajustes), tres sectores (desde la segunda vuelta),
+  la última y la mejor. Al cerrar una vuelta, su tiempo se queda 8 segundos.
 - **Vueltas:** las sesiones guardadas. Con el coche parado se copian a una memoria USB, en CSV, o se borran.
 - **Boxes y cortes de GPS:** esas vueltas salen marcadas y no cuentan para la mejor ni para el récord.
 - **Circuitos que conoce:** Albacete, Almería, Andalucía, Ascari, Barcelona-Catalunya, Calafat, Cartagena, Castellolí, Ricardo Tormo (Cheste), Guadix, Jarama, Jerez, Kotarr, Monteblanco, MotorLand Aragón y Navarra.
-- **Los demás los aprende:** deja la app en pantalla y da una vuelta. La meta la pone donde más corres, así que tus vueltas se comparan
-  entre sí, pero no con el tiempo oficial del circuito.
+- **Los demás los aprende:** deja la app en pantalla y rueda. Solo se guardan si das al menos dos vueltas iguales. La meta la pone donde más
+  corres, así que tus vueltas se comparan entre sí, pero no con el tiempo oficial del circuito.
 - **Probar fuera de circuito** (en Ajustes) sirve para comprobar en la calle que funciona, respetando los límites. Se quita solo
-  al apagar el coche.
+  al apagar el coche, igual que los datos de demostración.
 
 **Por ahora solo está probada en el emulador y con vueltas simuladas, no en un coche.** Con una posición por segundo, las
 simulaciones dan un error típico de 0,02 s por vuelta si el GPS trae su hora y de 0,05 s si no. El ritmo y el error del GPS son

@@ -7,7 +7,7 @@
  *   s.empiezaVuelta()          elige con qué se compara la que empieza
  *   s.sigue(puntos)            los de la vuelta en curso, según llegan
  *   s.cierraVuelta(v, llego)   una vuelta del cronómetro
- *   s.cierra()                 se acabó; sin ninguna vuelta no queda nada
+ *   s.cierra()                 se acabó; sin ninguna vuelta, o en un circuito aprendido sin repetirla, no queda nada
  *   s.vivo(ms, v)              { dif, contra, sectores } en ese momento de la vuelta
  *   resumen(almacen, circuito, { dia, prueba, enCurso })    { trazado, hoy, record }
  *
@@ -45,7 +45,7 @@ class Sesion {
         this.plano = plano(o.circuito);
         const fecha = new Date(o.empezo), abiertas = o.almacen.sesiones().filter((s) => !s.cerrada);
         const sigue = abiertas.filter((s) => s.circuito === o.circuito.id && s.prueba === o.prueba && Math.abs(o.empezo - acabo(s)) < SIN_CRUZAR_MS)[0];
-        abiertas.filter((s) => s !== sigue).forEach((s) => o.almacen.guardaSesion(con(s, { cerrada: true })));
+        abiertas.filter((s) => s !== sigue).forEach((s) => o.almacen.terminaSesion(s));
         const datos = sigue || { id: this._idLibre(idDe(fecha)), circuito: o.circuito.id, empezada: o.empezo, dia: diaDe(fecha), prueba: o.prueba, cerrada: false, vueltas: [] };
         this.cero = o.cruce - (o.empezo - datos.empezada);           // el principio de la sesión, en el reloj de las posiciones
         this.ref = null; this.directo = null; this.vistos = 0; this.cerrada = null;
@@ -149,7 +149,7 @@ class Sesion {
 
     cierra() {
         this._alDia();
-        if (this.datos.vueltas.length && !this.datos.cerrada) this.almacen.guardaSesion(con(this.datos, { cerrada: true }));
+        if (this.datos.vueltas.length && !this.datos.cerrada) this.almacen.terminaSesion(this.datos);
     }
 }
 
