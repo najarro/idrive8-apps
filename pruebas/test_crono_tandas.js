@@ -162,9 +162,10 @@ test('hoy junta las sesiones del dia; al dia siguiente se compara con el record'
     dos.da(t.fixes.slice(0, 3)); assert.deepStrictEqual([dos.estado().fase, dos.estado().mejorHoy, dos.estado().record], ['esperando', mejor, mejor]);
     dos.da(t.fixes.slice(3)); assert.deepStrictEqual([dos.estado().mejorHoy, dos.estado().contra, dos.almacen.sesiones().length], [mejor, 'hoy', 2]);
     dos.d.apagado();
-    const tres = monta({ dir, empieza: MANANA + DIA }), contra = {}, difs = [];
-    tres.da(tanda(p, { semilla: 3, vueltas: 2, ritmos: [0.93] }).fixes, (e) => { if (e.vuelta) contra[e.vuelta] = e.contra; if (e.vuelta === 1 && e.dif !== null) difs.push(e.dif); if (e.vuelta === 1) assert.strictEqual(e.mejorHoy, null); });
+    const tres = monta({ dir, empieza: MANANA + DIA }), contra = {}, alCerrar = {}, difs = [];
+    tres.da(tanda(p, { semilla: 3, vueltas: 2, ritmos: [0.93] }).fixes, (e) => { if (e.vuelta) (e.fase === 'cerrada' ? alCerrar : contra)[e.vuelta] = e.contra; if (e.vuelta === 1 && e.dif !== null) difs.push(e.dif); if (e.vuelta === 1) assert.strictEqual(e.mejorHoy, null); });
     assert.deepStrictEqual(contra, { 1: 'record', 2: 'hoy', 3: 'hoy' });
+    assert.deepStrictEqual(alCerrar, { 2: 'record', 3: 'hoy' }, 'la primera se comparó con el récord, aunque la que empieza ya sea contra hoy');
     assert(difs.length > 80 && difs[difs.length - 1] > 5000, 'va perdiendo');
     assert.strictEqual(tres.estado().record, mejor);
 });

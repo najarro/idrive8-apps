@@ -187,7 +187,7 @@ class Director {
         const u = this.ultimo, ms = ahora - u.llego + u.t - s.donde.crono.enCurso.desde, vivo = s.vivo(ms, u.v), { vueltas } = s.datos, z = vueltas[vueltas.length - 1];
         const cerrada = s.cerrada && ahora - s.cerrada.llego < ENSENA_MS ? s.cerrada : null;
         return {
-            fase: cerrada ? 'cerrada' : 'rodando', vuelta: z ? z.n + 1 : 1, ms, dif: vivo.dif, contra: vivo.contra,
+            fase: cerrada ? 'cerrada' : 'rodando', vuelta: z ? z.n + 1 : 1, ms, dif: vivo.dif, contra: (cerrada || vivo).contra,
             sectores: cerrada ? cerrada.sectores : vivo.sectores,
             cerrada: cerrada && { ms: cerrada.ms, dif: cerrada.dif, motivo: cerrada.motivo, aprox: cerrada.aprox },
             ultima: z ? { ms: z.ms, motivo: z.motivo, aprox: z.motivo === 'senal' } : null,

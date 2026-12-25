@@ -131,7 +131,7 @@ class Sesion {
         };
         this.datos = this._juzgada(this.datos, entrada, juicio);
         if (!v.motivo) this.puntos = con(this.puntos, { [n]: v.puntos });
-        this.cerrada = { llego, ms, dif: igual ? v.ms - this.ref.ms : null, motivo: v.motivo, aprox: v.motivo === 'senal', sectores: suyos ? this._contra(entrada.sectores) : SIN_SECTORES };
+        this.cerrada = { llego, ms, dif: igual ? v.ms - this.ref.ms : null, contra: igual ? this.ref.contra : null, motivo: v.motivo, aprox: v.motivo === 'senal', sectores: suyos ? this._contra(entrada.sectores) : SIN_SECTORES };
         this._guarda(n, v);
     }
 

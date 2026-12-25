@@ -21,6 +21,8 @@ AVISOS = 'TODAVÍA NO LISTO DEMASIADO CALIENTE SIN DATOS'
 LETRAS = {
     'panel_m2': [('texto', 'BarlowCondensed-SemiBold.ttf', 64, TEXTO),
                  ('grande', 'BarlowCondensed-BoldItalic.ttf', 220, AVISOS + '0123456789,-°')],
+    'm_race_chrono': [('texto', 'BarlowCondensed-SemiBold.ttf', 64, TEXTO + '≈−'),
+                      ('grande', 'BarlowCondensed-BoldItalic.ttf', 220, '0123456789:,.+−≈—')],
 }
 
 
