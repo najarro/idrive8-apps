@@ -34,9 +34,9 @@ el circuito, abre la sesión al pasar por meta y guarda cada vuelta. Solo lee: n
 - **Probar fuera de circuito** (en Ajustes) sirve para comprobar en la calle que funciona, respetando los límites. Se quita solo
   al apagar el coche, igual que los datos de demostración.
 
-**Por ahora solo está probada en el emulador y con vueltas simuladas, no en un coche.** Con una posición por segundo, las
-simulaciones dan un error típico de 0,02 s por vuelta si el GPS trae su hora y de 0,05 s si no. El ritmo y el error del GPS son
-supuestos: en tu coche los dirá la Sonda GPS. No sustituye al cronometraje oficial.
+**Por ahora solo está probada en el emulador y con vueltas simuladas, no en un coche.** La Sonda GPS ha medido en un M2 G87 una
+posición por segundo con su hora; con ese ritmo, las simulaciones dan un error típico de 0,02 s por vuelta (0,05 s si faltara la
+hora). Cuántos metros se desvía cada posición no está medido: ahí la simulación usa un supuesto. No sustituye al cronometraje oficial.
 
 Todo se queda en el coche, en un máximo de 14 MB, y no se envía nada a internet. El CSV que copies a USB dice dónde has estado.
 RaceChrono es otra app, de otros autores; esta no tiene relación con ella.
@@ -59,8 +59,18 @@ no enseña ni guarda dónde estás.
 | Cada | ms entre una posición nueva y la siguiente: la menor, la típica y la mayor |
 | baila | cuánto varía lo que tarda en llegar el mensaje respecto a la hora de satélite que trae: cuanto menos, mejor |
 
-Los formatos vienen de lo que otros han leído en pantallas con iDrive 7 y 8. **Por ahora solo está probada en el emulador, no en
-un coche.**
+**Lo que ha medido en un M2 G87 con iDrive 8** (12 minutos, diciembre de 2026):
+
+| Fuente | Posiciones/s | Cada (ms) | |
+|---|---|---|---|
+| Frases NMEA del receptor | 1,00 | 961 · 1000 · 1039 | trae su hora, baila 10 ms; 8 satélites, HDOP 1,1. Es la que usa M Race Chrono |
+| GPS en la red del coche | 1,00 | 965 · 1000 · 1040 | sin hora |
+| Navegación, satélites | 1,00 | 967 · 1000 · 1035 | sin hora |
+| Navegación, en el mapa | 4,68 | 74 · 201 · 319 | sin hora; puede venir ajustada a la calle |
+
+El receptor de la pantalla no tenía servicio, y las dos fuentes de los asistentes y la unidad de satélites no están en ese coche.
+La velocidad del coche llega 45 veces por segundo y se diferencia de la del GPS en menos de 0,5 km/h. Los formatos vienen de lo que
+otros han leído en pantallas con iDrive 7 y 8; en otro coche puede cambiar.
 
 ## Instalar
 En la Store: **Fuentes → Añadir fuente**, escribe `najarro/idrive8-apps` y elige la rama `main`. Las apps aparecen en **Store**.
