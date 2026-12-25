@@ -1,0 +1,5 @@
+circuitos.json: situación y sentido de las metas.
+
+- Situación de la línea de meta: medida sobre las ortofotos del PNOA, © Instituto Geográfico Nacional de España, CC BY 4.0, https://www.scne.es
+- Dónde está cada circuito y en qué sentido se rueda: © colaboradores de OpenStreetMap, Open Database License (ODbL) 1.0,
+  https://www.openstreetmap.org/copyright

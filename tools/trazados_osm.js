@@ -17,7 +17,8 @@ const METROS = 111320, RADIO = 2500, PASO = 5, ESCRIBE_CADA = 2, SUAVIZA = 4, IN
 // en esos sitios también hay pistas de karts, tierra o radiocontrol, y caminos de servicio
 const FUERA = /kart|motocross|\brc\b|radio|bmx|autocross|pit|box|entrada|salida|sortida|service|deslizante|gravel|ground|concrete|dirt|penalty/i;
 
-// dónde está cada uno y cuánto miden sus vueltas; horario: si se rueda como las agujas del reloj, cuando el mapa no lo dice
+// dónde está cada uno y cuánto miden sus vueltas; horario: si se rueda como las agujas del reloj, cuando el mapa no lo dice;
+// pega: metros que puede haber entre el final de una vía y otra por la que sigue, si en el mapa no llegan a tocarse
 const CIRCUITOS = {
     albacete: { lat: 39.0055, lon: -1.7956, largos: [3530, 2260] },
     almeria: { lat: 37.0886, lon: -2.2692, largos: [4025] },
@@ -34,11 +35,23 @@ const CIRCUITOS = {
     kotarr: { lat: 41.7913, lon: -3.5835, largos: [1780] },
     monteblanco: { lat: 37.3588, lon: -6.5715, largos: [4430] },
     motorland: { lat: 41.0775, lon: -0.2, largos: [5340, 5080] },
-    navarra: { lat: 42.559, lon: -2.168, largos: [4300, 2650] },
+    navarra: { lat: 42.559, lon: -2.168, largos: [3930, 2650], pega: 30 },
 };
 
 const entre = (a, b) => Math.hypot((a.lat - b.lat) * METROS, (a.lon - b.lon) * METROS * Math.cos(a.lat * Math.PI / 180));
 const nudo = (p) => p.lat.toFixed(7) + ',' + p.lon.toFixed(7);
+
+/** Lleva cada punta suelta al punto más cercano de otra vía, si está a menos de esos metros. */
+function pega(vias, metros) {
+    // de una en una, mirando las ya movidas: si no, dos puntas cercanas se cambiarían el sitio
+    return vias.reduce((hechas, sinMover, n) => {
+        const w = hechas[n], otros = hechas.filter((x) => x !== w).reduce((r, x) => r.concat(x.geometry), []), z = w.geometry.length - 1;
+        const cerca = (p) => otros.reduce((m, q) => (entre(p, q) < entre(p, m) ? q : m), { lat: p.lat + metros / METROS, lon: p.lon });
+        const mueve = (p) => { const q = cerca(p); return entre(p, q) < metros * 0.99 ? q : p; };
+        const movida = Object.assign({}, w, { geometry: w.geometry.map((p, i) => (i === 0 || i === z ? mueve(p) : p)) });
+        return hechas.map((x) => (x === w ? movida : x));
+    }, vias);
+}
 
 /** Los trozos de pista entre cruces: { nudo: [{ hasta, trozo, puntos, libre }] }. libre: se puede rodar en los dos sentidos. */
 function red(vias) {
@@ -98,7 +111,7 @@ function suave(puntos) {
 
 function trazado(vias, c, largo) {
     const cerca = vias.filter((w) => w.geometry.some((p) => entre(p, c) < (c.radio || RADIO)));
-    const v = vuelta(red(cerca), largo), k = METROS * Math.cos(c.lat * Math.PI / 180);
+    const v = vuelta(red(c.pega ? pega(cerca, c.pega) : cerca), largo), k = METROS * Math.cos(c.lat * Math.PI / 180);
     if (!v) throw new Error('no hay ninguna vuelta cerrada');
     const enMetros = v.tramos.reduce((o, t) => o.concat(t.puntos.slice(0, -1)), []).map((q) => ({ x: (q.lon - c.lon) * k, y: (q.lat - c.lat) * METROS }));
     const area = enMetros.reduce((s, a, i) => { const b = enMetros[(i + 1) % enMetros.length]; return s + a.x * b.y - b.x * a.y; }, 0);

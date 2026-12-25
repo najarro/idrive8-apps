@@ -110,27 +110,27 @@ marcha. Al borrar la última sesión de un circuito aprendido se olvida también
 Cada circuito es un nombre, la posición de la meta y el sentido de la marcha. Los trazados no hacen falta en la app: salen de lo que
 ruedas. Se usan en las pruebas y uno de ellos en la demostración.
 
-| Circuito | Vuelta (OpenStreetMap) | Meta |
+| Circuito | Vuelta (OpenStreetMap) | Meta en la foto aérea |
 |---|---|---|
-| Jarama | 3,9 km | foto aérea; ya la he visto pintada |
-| Barcelona-Catalunya | 4,7 km | marcada en OpenStreetMap; hay tres, por comprobar |
-| Jerez | 4,4 km | foto aérea |
-| Ricardo Tormo (Cheste) | 4,0 km | foto aérea |
-| MotorLand Aragón | 5,3 km | marcada en OpenStreetMap; hay dos, por comprobar |
-| Navarra | 4,0 km | foto aérea |
-| Albacete | 3,5 km | foto aérea |
-| Calafat | 3,3 km | foto aérea |
-| Castellolí | 4,1 km | foto aérea |
-| Monteblanco | 4,4 km | foto aérea |
-| Ascari | 5,4 km | foto aérea |
-| Almería | 4,0 km | foto aérea |
-| Andalucía | por medir | foto aérea; está junto a Almería |
-| Guadix | 2,8 km | marcada en OpenStreetMap |
-| Kotarr | por repasar | foto aérea; el mapa puede estar anticuado |
-| Cartagena | 3,5 km | foto aérea |
+| Jarama | 3,9 km | pintada, frente a la torre de control. Hay otras dos líneas en la misma recta |
+| Barcelona-Catalunya | 4,7 km | pintada: la de llegada, 127 m antes de la de salida |
+| Jerez | 4,4 km | pintada |
+| Ricardo Tormo (Cheste) | 4,0 km | pintada |
+| MotorLand Aragón | 5,3 km | pintada; la confirma OpenStreetMap |
+| Navarra | 3,9 km | pintada, a cuadros |
+| Albacete | 3,5 km | pintada, bajo el pórtico |
+| Calafat | 3,3 km | pintada |
+| Castellolí | 4,1 km | pintada, a cuadros |
+| Monteblanco | 4,4 km | pintada, a cuadros |
+| Ascari | 5,4 km | pintada |
+| Almería | 4,0 km | pintada, línea doble |
+| Andalucía | 4,9 km | **no se ve pintada**: en la recta, junto al muro de boxes. Está al lado de Almería |
+| Guadix | 2,8 km | pintada, línea doble; la confirma OpenStreetMap |
+| Kotarr | 1,8 km | pintada |
+| Cartagena | 3,5 km | pintada |
 
-- **Cada meta se comprueba** con la foto aérea, también las tres marcadas. Si en alguna no se ve pintada, se pone en la recta principal
-  y la lista lo dice: los tiempos valen igual entre sí, aunque no coincidan con el cronometraje oficial.
+- **Cada meta está comprobada** con la foto aérea. En 14 la parrilla pintada justo antes de la línea confirma también el sentido de la
+  marcha. Si no se ve pintada, se pone en la recta principal y la lista lo dice: los tiempos valen igual entre sí, aunque no coincidan con el cronometraje oficial.
 - **Añadir un circuito** es añadir una entrada a un archivo de datos, sin tocar código.
 - **Licencias:** trazados © colaboradores de OpenStreetMap (ODbL) y fotos PNOA del IGN (CC BY 4.0, scne.es). Se citan en el README y
   en un archivo junto a los datos. Las fotos no se guardan en el repositorio.

@@ -1,0 +1,18 @@
+[
+    { "id": "albacete", "nombre": "Albacete", "lat": 39.005141, "lon": -1.795606, "rumbo": 336, "meta": "pintada", "fuente": "PNOA: línea bajo el pórtico, delante de la parrilla" },
+    { "id": "almeria", "nombre": "Almería", "lat": 37.088637, "lon": -2.269275, "rumbo": 319, "meta": "pintada", "fuente": "PNOA: línea doble delante de la parrilla" },
+    { "id": "andalucia", "nombre": "Andalucía", "lat": 37.089634, "lon": -2.272695, "rumbo": 186, "meta": "recta", "fuente": "PNOA: no se ve línea pintada; en la recta, junto al principio del muro de boxes" },
+    { "id": "ascari", "nombre": "Ascari", "lat": 36.824868, "lon": -5.083355, "rumbo": 296, "meta": "pintada", "fuente": "PNOA: línea blanca frente a la entrada de boxes" },
+    { "id": "barcelona", "nombre": "Barcelona-Catalunya", "lat": 41.570983, "lon": 2.262027, "rumbo": 212, "meta": "pintada", "fuente": "PNOA y OpenStreetMap: línea de llegada, 127 m antes de la de salida" },
+    { "id": "calafat", "nombre": "Calafat", "lat": 40.932217, "lon": 0.839414, "rumbo": 42, "meta": "pintada", "fuente": "PNOA: línea delante de la parrilla" },
+    { "id": "cartagena", "nombre": "Cartagena", "lat": 37.644472, "lon": -1.035195, "rumbo": 326, "meta": "pintada", "fuente": "PNOA: línea delante de la parrilla" },
+    { "id": "castelloli", "nombre": "Castellolí", "lat": 41.592145, "lon": 1.688058, "rumbo": 83, "meta": "pintada", "fuente": "PNOA: línea a cuadros delante de la parrilla" },
+    { "id": "cheste", "nombre": "Ricardo Tormo (Cheste)", "lat": 39.483546, "lon": -0.631063, "rumbo": 55, "meta": "pintada", "fuente": "PNOA: línea delante de la parrilla" },
+    { "id": "guadix", "nombre": "Guadix", "lat": 37.39981, "lon": -3.073, "rumbo": 291, "meta": "pintada", "fuente": "PNOA y OpenStreetMap: línea doble" },
+    { "id": "jarama", "nombre": "Jarama", "lat": 40.617124, "lon": -3.58419, "rumbo": 162, "meta": "pintada", "fuente": "PNOA: línea frente a la torre de control" },
+    { "id": "jerez", "nombre": "Jerez", "lat": 36.709684, "lon": -6.03251, "rumbo": 337, "meta": "pintada", "fuente": "PNOA: línea delante de la parrilla" },
+    { "id": "kotarr", "nombre": "Kotarr", "lat": 41.791306, "lon": -3.583512, "rumbo": 4, "meta": "pintada", "fuente": "PNOA: línea delante de la parrilla" },
+    { "id": "monteblanco", "nombre": "Monteblanco", "lat": 37.358796, "lon": -6.571353, "rumbo": 304, "meta": "pintada", "fuente": "PNOA: línea a cuadros" },
+    { "id": "motorland", "nombre": "MotorLand Aragón", "lat": 41.078283, "lon": -0.197813, "rumbo": 309, "meta": "pintada", "fuente": "PNOA y OpenStreetMap: línea delante de la parrilla" },
+    { "id": "navarra", "nombre": "Navarra", "lat": 42.559209, "lon": -2.168081, "rumbo": 338, "meta": "pintada", "fuente": "PNOA: línea a cuadros delante de la parrilla" }
+]
