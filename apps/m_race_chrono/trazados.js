@@ -60,4 +60,4 @@ class Trazados {
     }
 }
 
-module.exports = { Trazados };
+module.exports = { Trazados, enKm, nombreLibre };

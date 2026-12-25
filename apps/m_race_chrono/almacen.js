@@ -4,7 +4,7 @@
  *
  *   const a = new Almacen({ dir, log });       dir null: solo en memoria (demostración)
  *   a.sesiones()  a.guardaSesion(s)  a.borraSesion(id) -> { olvidado: nombre | null }
- *   a.trazados(circuito)  a.guardaTrazados(circuito, trazados)
+ *   a.trazados(circuito)  a.guardaTrazados(circuito, trazados)  a.nombreTrazado(circuito, id)
  *   a.circuitos()  a.guardaCircuito(c)         solo los aprendidos
  *   a.recorrido(sesion, n)  a.guardaRecorrido(sesion, n, puntos)     puntos: { t, lat, lon, v, odo }
  *   a.mando()                                  ¿es este proceso el que escribe?
@@ -39,12 +39,13 @@ const esSesion = (s) => !!s && esId(s.id) && esId(s.circuito) && esNumero(s.empe
 const esRecord = (r) => r === null || (!!r && esNumero(r.ms) && esId(r.sesion) && esNumero(r.n));
 const esTrazado = (t) => !!t && esId(t.id) && typeof t.nombre === 'string' && esNumero(t.largo) && sonPuntos(t.forma) && t.forma.length > 1 && esRecord(t.record);
 
+/** ¿Vale para mejor vuelta y para récord? */
 const cuenta = (v) => !v.motivo && !v.porConfirmar;
 
-/** El récord de un trazado: la vuelta buena más rápida de esas sesiones, sin las de prueba; null si no hay. */
-function mejorVuelta(sesiones, circuito, trazado) {
-    return sesiones.filter((s) => s.circuito === circuito && !s.prueba).reduce((mejor, s) => s.vueltas.reduce((m, v) => (
-        cuenta(v) && v.trazado === trazado && (!m || v.ms < m.ms) ? { ms: v.ms, sesion: s.id, n: v.n } : m), mejor), null);
+/** La vuelta más rápida de esas sesiones en ese trazado, de las que valgan: { ms, sesion, n }; null si no hay. */
+function mejorVuelta(sesiones, trazado, vale) {
+    return sesiones.reduce((mejor, s) => s.vueltas.reduce((m, v) => (
+        v.trazado === trazado && (vale || cuenta)(v, s) && (!m || v.ms < m.ms) ? { ms: v.ms, sesion: s.id, n: v.n } : m), mejor), null);
 }
 
 class Almacen {
@@ -99,6 +100,12 @@ class Almacen {
         }));
     }
 
+    /** «5,3 km», o null si no se conoce. */
+    nombreTrazado(circuito, cual) {
+        const t = (this.losTrazados[deTrazados(circuito)] || []).filter((x) => x.id === cual)[0];
+        return t ? t.nombre : null;
+    }
+
     guardaTrazados(circuito, trazados) {
         const nombre = deTrazados(circuito), p = plano(circuito);
         this._ponTrazados(nombre, trazados.map((t) => Object.assign({}, t, { forma: t.forma.map((q) => aLista(Object.assign({}, q, p.latLon(q)))) })));
@@ -139,7 +146,8 @@ class Almacen {
         s.vueltas.forEach((v) => this.archivos.borra(deRecorrido(cual, v.n)));
         const deEste = deTrazados({ id: s.circuito }), trazados = this.losTrazados[deEste] || [];
         if (trazados.some((t) => t.record && t.record.sesion === cual)) {
-            this._ponTrazados(deEste, trazados.map((t) => (t.record && t.record.sesion === cual ? Object.assign({}, t, { record: mejorVuelta(this.lasSesiones, s.circuito, t.id) }) : t)).filter((t) => t.record));
+            const quedan = this.lasSesiones.filter((x) => x.circuito === s.circuito && !x.prueba);
+            this._ponTrazados(deEste, trazados.map((t) => (t.record && t.record.sesion === cual ? Object.assign({}, t, { record: mejorVuelta(quedan, t.id) }) : t)).filter((t) => t.record));
         }
         return { olvidado: this._olvida(s.circuito) };
     }
@@ -161,4 +169,4 @@ function vive(pid) {
     try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
 }
 
-module.exports = { Almacen, mejorVuelta };
+module.exports = { Almacen, mejorVuelta, cuenta };
