@@ -90,7 +90,7 @@ test('la primera vuelta de todas no tiene con que compararse; la segunda si', ()
     m.da(t.fixes, (e) => {
         if (e.vuelta === 1 || e.vuelta === 2) difs[e.vuelta] += e.dif === null ? 0 : 1;
         if (e.vuelta === 1) assert.deepStrictEqual([e.contra, e.sectores], [null, [{ ms: null, dif: null }, { ms: null, dif: null }, { ms: null, dif: null }]]);
-        if (e.vuelta === 2) assert.strictEqual(e.contra, 'hoy');
+        if (e.vuelta === 2) assert.strictEqual(e.contra, e.fase === 'cerrada' ? null : 'hoy');       // la primera, al cerrarse, no se ha comparado con nada
         if (e.fase === 'cerrada' && e.vuelta === 3) alCerrar.push(e);
     });
     assert(difs[1] === 0 && difs[2] > 80, JSON.stringify(difs));
