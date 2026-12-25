@@ -1,0 +1,66 @@
+{
+  "id": "m_race_chrono",
+  "title": "M Race Chrono",
+  "description": "Cronómetro de vueltas para circuito con el GPS del coche. Reconoce el circuito y guarda cada vuelta sin tocar nada. Solo lee.",
+  "version": "0.1.0",
+  "vendor": "custom",
+  "loggingId": "OAMR",
+  "iconGlyph": "MRC",
+  "mguHmi": ["ID8"],
+  "autostart": true,
+  "requires": { "idrive7-renderd": "2.1.15" },
+  "signals": {
+    "de.bmw.infrastructure.VehicleCondition": {
+      "_optional": "al quitar el contacto se cierra la sesión (kit/runtime/condition.js)",
+      "VehicleCondition": "s",
+      "vehicleConditionNoCrc": "s"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "_optional": "velocidad del coche; sin ella se usa la del GPS",
+      "statusCarSpeed2": "rs"
+    },
+    "de.bmw.infotainment.GPSData": {
+      "_optional": "GPS en la red del coche",
+      "GPSPositionCAN": "rs",
+      "GPSPositionExtendedCAN": "s"
+    },
+    "de.bmw.infotainment.navigation.PositioningCAN": {
+      "_optional": "receptor de la pantalla",
+      "statusGpsPosition": "rs",
+      "statusGpsPositionExtension": "s"
+    },
+    "de.bmw.infotainment.SatellitePositioning": {
+      "_optional": "frases NMEA del receptor",
+      "_broadcasts": ["updatePosition"]
+    },
+    "de.bmw.infotainment.navigation.positioning.Positioning": {
+      "_optional": "posición de la navegación",
+      "_instances": "Main_Instance",
+      "currentLocation": "rs",
+      "rawPositionData": "rs"
+    },
+    "de.bmw.infotainment.navigation.externalize.adasng.Positioning": {
+      "_optional": "posición para los asistentes de conducción",
+      "_broadcasts": ["deadReckoningPosition", "gPSPosition"]
+    },
+    "de.bmw.sensors.gnss.GnssPositioning": {
+      "_optional": "unidad de satélites",
+      "_broadcasts": ["positioning"]
+    }
+  },
+  "screens": [
+    { "name": "MAIN", "kind": "canvas", "title": "M Race Chrono",
+      "buttons": [["BTN_SETTINGS", "Ajustes"]] }
+  ],
+  "settings": [
+    { "key": "theme", "label": "Color", "type": "choice", "default": "azul",
+      "aliases": { "m_tricolour": "azul", "m_red": "rojo", "ice": "plata", "amber": "azul" },
+      "options": [["azul", "Azul"], ["rojo", "Rojo"], ["verde", "Verde"], ["plata", "Plata"]] },
+    { "key": "contra", "label": "Comparar con", "type": "choice", "default": "hoy",
+      "options": [["hoy", "Mi mejor de hoy"], ["record", "Mi récord"]] },
+    { "key": "prueba", "label": "Probar fuera de circuito", "type": "choice", "default": "off",
+      "options": [["off", "No"], ["on", "Sí, hasta apagar el coche"]] },
+    { "key": "demo", "label": "Demo data", "type": "choice", "default": "off",
+      "options": [["off", "Never"], ["on", "Always"]] }
+  ]
+}

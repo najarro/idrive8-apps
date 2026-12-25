@@ -16,7 +16,7 @@ const { Archivos } = require('./archivos');
 const { plano, conMetros } = require('./geo');
 const { revisa } = require('./circuitos');
 
-const MAX_BYTES = 40 * 1024 * 1024;
+const MAX_BYTES = 14 * 1024 * 1024;         // el coche da 20 MB a cada app, con su código y su registro dentro
 const CARPETAS = ['', 'sesiones', 'trazados', 'recorridos'], MANDO = 'mando.json', CIRCUITOS = 'circuitos.json';
 
 const esNumero = (x) => typeof x === 'number' && isFinite(x);
@@ -169,4 +169,4 @@ function vive(pid) {
     try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
 }
 
-module.exports = { Almacen, mejorVuelta, cuenta };
+module.exports = { Almacen, mejorVuelta, cuenta, MAX_BYTES };

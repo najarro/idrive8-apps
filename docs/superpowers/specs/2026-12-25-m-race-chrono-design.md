@@ -158,7 +158,8 @@ Esa meta puede no ser la oficial. Tus vueltas se comparan bien entre sí, pero n
   Pro podría añadirse más adelante sin rehacer nada.
 - **Qué guarda, y dónde:** en la carpeta de datos de la app, dentro del coche: sesiones, vueltas, el recorrido de cada vuelta y los
   circuitos aprendidos. Solo dentro de un circuito.
-- **Espacio:** 40 MB como máximo. Al llegar, borra primero los recorridos más viejos; los tiempos y las vueltas récord se quedan.
+- **Espacio:** 14 MB como máximo, más de mil vueltas con su recorrido. El coche da 20 MB a cada app, sacados de un fondo común: pedir
+  más podría impedir instalar esta u otras. Al llegar, borra primero los recorridos más viejos; los tiempos y las vueltas récord se quedan.
 - **Archivos dañados:** si uno no se puede leer, se aparta con otro nombre, se anota en el registro y la app sigue.
 - **Sacar datos:** solo con **Copiar a USB**, en CSV (hora, latitud, longitud, velocidad y vuelta). Ese archivo dice dónde has estado. Si
   me pasas uno para desarrollar, irá a una carpeta que git ignora.

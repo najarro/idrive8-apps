@@ -9,6 +9,7 @@
  *   d.pantalla(abierta)   solo se aprenden circuitos con la app a la vista
  *   d.apagado()           el coche se ha apagado
  *   d.enVuelta            hay una vuelta en marcha
+ *   d.enCurso             id de la sesión que se está guardando, o null
  *   d.estado(ahora, gps)  lo que hay que pintar; ahora, en el reloj de las posiciones
  *
  * Se cronometran a la vez todas las metas que haya cerca, y manda la que se cruce: Almería y Andalucía están juntas.
@@ -37,6 +38,8 @@ class Director {
     _olvida() { this.cerca = []; this.mirado = null; this.nuevo = null; }
 
     get reglas() { return this.prueba ? PRUEBA : NORMAL; }
+
+    get enCurso() { return this.sesion && this.sesion.datos.vueltas.length ? this.sesion.datos.id : null; }
 
     get enVuelta() { return this.cerca.some((c) => c.crono.enCurso !== null); }
 

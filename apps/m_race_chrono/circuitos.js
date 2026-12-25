@@ -1,13 +1,15 @@
 'use strict';
 /**
- * circuitos.js - los circuitos que la app conoce de fábrica (circuitos.json) y cuáles hay cerca.
+ * circuitos.js - los circuitos que la app conoce de fábrica (datos/circuitos.json) y cuáles hay cerca.
  *
  *   lista(avisa)                 los de la lista, ya revisados
  *   revisa(entradas, avisa)      deja fuera las rotas o repetidas y dice cuáles
  *   cercanos(circuitos, lugar)   los que tienen la meta a menos de 3 km, el más cercano primero
  *
- * Las metas están medidas sobre la foto aérea del IGN; DATOS.txt dice de dónde sale todo.
+ * Las metas están medidas sobre la foto aérea del IGN; datos/DATOS.txt dice de dónde sale todo.
  */
+const path = require('path');
+const datos = require('./kit/pack').open(path.join(__dirname, 'datos'));
 const { distancia } = require('./geo');
 
 const CERCA_M = 3000;
@@ -34,7 +36,7 @@ function revisa(entradas, avisa) {
 }
 
 function lista(avisa) {
-    return revisa(require('./circuitos.json'), avisa || (() => undefined)).map((c) => Object.assign({}, c, { deLaLista: true, prueba: false, creado: null }));
+    return revisa(datos.json('circuitos.json'), avisa || (() => undefined)).map((c) => Object.assign({}, c, { deLaLista: true, prueba: false, creado: null }));
 }
 
 function cercanos(circuitos, lugar) {

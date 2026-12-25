@@ -17,6 +17,30 @@ activo de MHD, el turbo con su máxima y las temperaturas de aceite, refrigerant
 Pensada para un M2 G87 (S58) con MHD multimapa. Los límites son los de la app Warm-Up del kit, no cifras oficiales de BMW, y
 se cambian en Ajustes. **Por ahora solo está probada en el emulador, no en un coche.**
 
+## M Race Chrono
+
+![M Race Chrono en el emulador, con datos de demostración](capturas/m-race-chrono.png)
+
+Cronómetro de vueltas para circuito con el GPS del coche, sin móvil y sin pulsar nada en pista. Arranca con el coche, reconoce
+el circuito, abre la sesión al pasar por meta y guarda cada vuelta con sus tres sectores. Solo lee: no cambia nada en el coche.
+
+- **Crono:** el tiempo en marcha, la diferencia con tu mejor vuelta de hoy (o con tu récord, en Ajustes), los sectores, la última y
+  la mejor. Al cerrar una vuelta, su tiempo se queda 8 segundos.
+- **Vueltas:** las sesiones guardadas. Con el coche parado se copian a una memoria USB, en CSV, o se borran.
+- **Boxes y cortes de GPS:** esas vueltas salen marcadas y no cuentan para la mejor ni para el récord.
+- **Circuitos que conoce:** Albacete, Almería, Andalucía, Ascari, Barcelona-Catalunya, Calafat, Cartagena, Castellolí, Ricardo Tormo (Cheste), Guadix, Jarama, Jerez, Kotarr, Monteblanco, MotorLand Aragón y Navarra.
+- **Los demás los aprende:** deja la app en pantalla y da una vuelta. La meta la pone donde más corres, así que tus vueltas se comparan
+  entre sí, pero no con el tiempo oficial del circuito.
+- **Probar fuera de circuito** (en Ajustes) sirve para comprobar en la calle que funciona, respetando los límites. Se quita solo
+  al apagar el coche.
+
+**Por ahora solo está probada en el emulador y con vueltas simuladas, no en un coche.** Con una posición por segundo, las
+simulaciones dan un error típico de 0,02 s por vuelta si el GPS trae su hora y de 0,05 s si no. El ritmo y el error del GPS son
+supuestos: en tu coche los dirá la Sonda GPS. No sustituye al cronometraje oficial.
+
+Todo se queda en el coche, en un máximo de 14 MB, y no se envía nada a internet. El CSV que copies a USB dice dónde has estado.
+RaceChrono es otra app, de otros autores; esta no tiene relación con ella.
+
 ## Sonda GPS
 
 ![Sonda GPS en el emulador, con datos de demostración](capturas/sonda-gps.png)
@@ -47,11 +71,15 @@ En la Store: **Fuentes → Añadir fuente**, escribe `najarro/idrive8-apps` y el
 | `apps/` | una carpeta por app; una nueva aparece sola en la Store |
 | `kit/` | piezas de [idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) (revisión `22643d8`), sin cambios |
 | `textos/` | Frases que le faltan al español del kit |
-| `tools/` | `compila.py` compila en el coche; `trae_kit.py` actualiza `kit/`; `hornea_letras.py` prepara la tipografía de una app |
-| `pruebas/` | `node pruebas/test_panel_m2.js` y `node pruebas/test_sonda_gps.js` |
+| `tools/` | `compila.py` compila en el coche; `trae_kit.py` actualiza `kit/`; `hornea_letras.py` prepara la tipografía de una app; `hace_demo.js`, la tanda de demostración de M Race Chrono; `trazados_osm.js`, los trazados de sus pruebas |
+| `pruebas/` | `node pruebas/test_panel_m2.js`, `test_sonda_gps.js` y `test_crono_*.js`. `repite.js` pasa por el cronómetro una sesión copiada a USB |
 
 ## Licencias
 `kit/` es de cauliflowermossgrape y colaboradores, con licencia MIT ([kit/LICENSE](kit/LICENSE)). También vienen de ese
 proyecto, con la misma licencia, `gearbox.js` (de Warm-Up) y `mhd.js` (de Live Adjustments), en `apps/panel_m2/`.
 La letra es Barlow Condensed, de The Barlow Project Authors, con licencia
-[SIL Open Font License 1.1](apps/panel_m2/letras/OFL.txt). Aquí no hay software de BMW.
+[SIL Open Font License 1.1](apps/panel_m2/letras/OFL.txt).
+
+Los circuitos de M Race Chrono salen de dos sitios ([detalle](apps/m_race_chrono/datos/DATOS.txt)): las metas están medidas sobre las
+fotos aéreas del PNOA, © Instituto Geográfico Nacional de España, CC BY 4.0; dónde está cada circuito, en qué sentido se rueda y los
+trazados de las pruebas, de © colaboradores de OpenStreetMap, ODbL 1.0. Aquí no hay software de BMW.

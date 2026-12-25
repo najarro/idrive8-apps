@@ -67,7 +67,8 @@ class Gps {
     async empieza() {
         await Promise.all(ESCUCHA.map(async (e) => {
             const manejadores = e.miembros.reduce((h, m) => Object.assign(h, { [m]: (v) => this.recibe(e.iface, m, v) }), {});
-            this.subs[e.iface] = await this.signals.watch(e.iface, e.instancia, manejadores, this.log);
+            // si una falla, las demás siguen
+            try { this.subs[e.iface] = await this.signals.watch(e.iface, e.instancia, manejadores, this.log); } catch (x) { this.log.warn('GPS: ' + e.iface + ': ' + x.message); }
         }));
     }
 

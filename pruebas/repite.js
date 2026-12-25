@@ -50,8 +50,8 @@ function escribe({ sesiones, circuitos }) {
     if (!sesiones.length) console.log('no sale ninguna vuelta');
 }
 
-/** Las posiciones de la demostración: [t, latitud, longitud, m/s, metros]. */
-const paraDemo = (fixes) => fixes.map((f) => [Math.round(f.t - fixes[0].t), Number(f.lat.toFixed(6)), Number(f.lon.toFixed(6)), Number(f.v.toFixed(1)), Math.round(f.odo - fixes[0].odo)]);
+/** Esas posiciones como las quiere demo.js, desde el principio y sin repetir. */
+const paraDemo = (fixes) => ({ abre: 0, vuelve: null, fixes: fixes.map((f) => [Math.round(f.t - fixes[0].t), Number(f.lat.toFixed(6)), Number(f.lon.toFixed(6)), Number(f.v.toFixed(1)), Math.round(f.odo - fixes[0].odo)]) });
 
 if (require.main === module) {
     const [archivo, que, demo] = process.argv.slice(2);
