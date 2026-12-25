@@ -3,3 +3,6 @@ oap-sdk/
 dist/
 node_modules/
 __pycache__/
+
+# recorridos grabados en el coche: dicen dónde ha estado, nunca se suben
+grabaciones/

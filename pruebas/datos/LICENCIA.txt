@@ -1,0 +1,3 @@
+trazados.json: trazados de circuitos sacados de OpenStreetMap con tools/trazados_osm.js, suavizados y con un punto cada 10 m.
+© colaboradores de OpenStreetMap, https://www.openstreetmap.org/copyright
+Licencia: Open Database License (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/
