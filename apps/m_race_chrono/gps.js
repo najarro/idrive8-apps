@@ -15,7 +15,7 @@
  * reloj: ms de un reloj que solo avanza. El cronómetro solo sabe de posiciones: otro GPS haría lo mismo que este archivo.
  */
 const F = require('./formatos');
-const { distancia } = require('./geo');
+const { distancia, cuadra, HUECO_MS } = require('./geo');
 
 const NAV = 'de.bmw.infotainment.navigation.positioning.Positioning', PROPIA = 'de.bmw.infotainment.navigation.PositioningCAN';
 const RED = 'de.bmw.infotainment.GPSData', SAT = 'de.bmw.infotainment.SatellitePositioning';
@@ -44,7 +44,9 @@ const ESCUCHA = [COCHE, RED, PROPIA, SAT, NAV, ASIS, GNSS].map((iface) => ({
 const VENTANA_MS = 10000;                       // para contar cuántas posiciones nuevas da cada una
 const FRESCA_MS = 5000, CALLADA_MS = 10000;     // sin nada tanto tiempo: no se elige; en plena vuelta, se deja
 const VENTAJA = 3;                              // tantas posiciones más en la ventana para cambiar de una a otra
-const SALTO_MS = 2000, DIA_MS = 86400000;
+const NUEVAS_HORA = 5;                          // en la ventana: con menos, la que trae hora va demasiado despacio
+const SE_NOTA_MS = 250, SALTO_MS = 2000, DIA_MS = 86400000;
+const DUDA_M = 8;                               // frenando, un mensaje tardío trae una velocidad que ya no es la suya: hasta 7 m
 const BIEN = Object.freeze({ ritmo: 0.9, ms: 2000, hdop: 2.5 });
 const KMH = 3.6, KMH_POR_CUENTA = 0.015625, VEL_NADA = 65535;
 const PARADO_KMH = 5, EN_MARCHA_KMH = 3;
@@ -105,13 +107,13 @@ class Gps {
         const nueva = p.clave !== s.clave, despacio = this.kmh !== null && this.kmh < PARADO_KMH;
         if (!nueva && !despacio) return;
         s.clave = p.clave; s.ultima = t;
-        if (nueva) s.nuevas = recientes(s.nuevas, t).concat(t);
+        s.nuevas = recientes(s.nuevas, t).concat(t);
         if (!this.actual) this._cambia(f.id);
         if (this.actual === f.id) this._pasa(p, t);
     }
 
     _pasa(p, llego) {
-        const t = esNum(p.utc) ? this._cuando(p.utc, llego) : llego, a = this.fix;
+        const t = esNum(p.utc) ? this._cuando(p, llego) : llego, a = this.fix;
         if (a && t <= a.t) return;
         this._avanza();
         const kmh = this._velocidad(), v = kmh !== null ? kmh / KMH : a ? distancia(a, p) / (t - a.t) * 1000 : 0;
@@ -122,13 +124,28 @@ class Gps {
         this.alFix(this.fix);
     }
 
-    /** La hora del GPS en ms de nuestro reloj: la primera las pone de acuerdo y, si luego se separan, vuelta a empezar. */
-    _cuando(utc, llego) {
-        const ancla = this.hora === null, dif = ancla ? 0 : ((utc + this.hora - llego) % DIA_MS + 1.5 * DIA_MS) % DIA_MS - DIA_MS / 2;
-        if (!ancla && Math.abs(dif) < SALTO_MS) return llego + dif;
-        this.hora = llego - utc;
-        if (!ancla) { this.log.info('la hora del GPS ha saltado ' + Math.round(dif) + ' ms'); this.alPerder(); }
+    /** La hora del GPS en ms de nuestro reloj: la primera las pone de acuerdo y, si luego salta, vuelta a empezar. */
+    _cuando(p, llego) {
+        if (this.hora !== null) {
+            const dif = ((p.utc + this.hora - llego) % DIA_MS + 1.5 * DIA_MS) % DIA_MS - DIA_MS / 2;
+            if (!this._salta(p, llego + dif, llego)) return llego + dif;
+            this.log.info('la hora del GPS ha saltado: ' + Math.round(dif) + ' ms'); this.alPerder();
+        }
+        this.hora = llego - p.utc;
         return llego;
+    }
+
+    /** Los dos relojes no dicen lo mismo: ¿ha saltado la hora del GPS o es un mensaje que llega tarde? Lo dicen los metros. */
+    _salta(p, t, llego) {
+        const a = this.fix;
+        if (!a) return false;
+        const deGps = t - a.t, deReloj = llego - a.llego, separan = Math.abs(deGps - deReloj);
+        if (separan < SE_NOTA_MS) return false;
+        if (Math.min(deGps, deReloj) > HUECO_MS) return true;            // sin posiciones entre medias no hay forma de saberlo
+        const kmh = this._velocidad(), v = kmh === null ? a.v : (a.v + kmh / KMH) / 2, metros = distancia(a, p);
+        const sobra = Math.abs(metros - v * deGps / 1000) - Math.abs(metros - v * deReloj / 1000);
+        if (separan >= SALTO_MS) return sobra > -DUDA_M;                 // casi parado no se distingue: por si acaso
+        return sobra > DUDA_M && cuadra(metros, v, deReloj);
     }
 
     /* ---------- de dónde se lee ---------- */
@@ -144,10 +161,11 @@ class Gps {
         this.alPerder();
     }
 
-    /** La que trae su propia hora; si no hay, la que más posiciones nuevas da. Por poca diferencia no se cambia. */
+    /** La que trae su propia hora, si no va muy despacio; si no, la que más posiciones nuevas da. Por poca diferencia no se cambia. */
     _mejor(frescas) {
         const cuantas = (id) => this.fuentes[id].nuevas.length + (id === this.actual ? VENTAJA - 1 : 0);
-        return frescas.filter((id) => this.fuentes[id].conHora)[0] || frescas.reduce((m, id) => (cuantas(id) > cuantas(m) ? id : m));
+        const conHora = frescas.filter((id) => this.fuentes[id].conHora && this.fuentes[id].nuevas.length >= NUEVAS_HORA)[0];
+        return conHora || frescas.reduce((m, id) => (cuantas(id) > cuantas(m) ? id : m));
     }
 
     _cambia(id) {

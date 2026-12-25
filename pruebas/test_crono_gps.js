@@ -5,17 +5,13 @@
 const assert = require('assert');
 const { test, corre, cerca, app, mide, percentil } = require('./comun');
 const { pista, tanda, azar } = require('./simulador');
+const { suma, hhmmss, grados, enNmea, enRed: laRed, RED, SAT, COCHE } = require('./montaje');
 
 const F = app('formatos'), { Gps } = app('gps'), { lista } = app('circuitos');
 
-const RED = 'de.bmw.infotainment.GPSData', SAT = 'de.bmw.infotainment.SatellitePositioning', COCHE = 'de.bmw.infotainment.vehicle.Vehicle2';
 const NAV = 'de.bmw.infotainment.navigation.positioning.Positioning', GNSS = 'de.bmw.sensors.gnss.GnssPositioning';
 
 /* ---------------- lo que manda el coche ---------------- */
-const suma = (s) => '$' + s + '*' + ('0' + Array.from(s).reduce((x, c) => x ^ c.charCodeAt(0), 0).toString(16).toUpperCase()).slice(-2);
-const dos = (n) => (n < 10 ? '0' : '') + n;
-const hhmmss = (ms) => { const s = Math.floor(ms / 1000) % 86400; return dos(Math.floor(s / 3600)) + dos(Math.floor(s / 60) % 60) + dos(s % 60) + '.' + ('00' + ms % 1000).slice(-3); };
-const grados = (x, cifras) => { const g = Math.floor(x); return ('00' + g).slice(-cifras) + ('0' + ((x - g) * 60).toFixed(5)).slice(-8); };
 const RMC = (utc, lat, nudos) => suma('GNRMC,' + hhmmss(utc) + ',A,' + grados(lat, 2) + ',N,00334.00000,W,' + (nudos === undefined ? '' : nudos) + ',,251226,,,A');
 const GGA = (utc, lat, hdop) => suma('GNGGA,' + hhmmss(utc) + ',' + grados(lat, 2) + ',N,00334.00000,W,1,12,' + hdop + ',600.0,M,50.0,M,,');
 const nmea = (...frases) => ({ nmeaString: frases.join('\r\n') + '\r\n' });
@@ -26,10 +22,10 @@ const vel = (kmh) => ({ speedVehicleCentreOfGravity: kmh === null ? 65535 : Math
 function monta(o) {
     const reloj = { t: 5000 }, fixes = [], perdidas = [], lineas = [];
     const gps = new Gps({ signals: o && o.signals, reloj: () => reloj.t, log: { info: (m) => lineas.push(m), warn: (m) => lineas.push(m) }, alFix: (f) => fixes.push(f), alPerder: () => perdidas.push(reloj.t) });
-    const lat = () => 40.6 + reloj.t * 0.0000003;
+    const lat = (t) => 40.6 + (t === undefined ? reloj.t : t) * 100 / 3.6 / 1000 / 111320;     // al norte, a 100 km/h
     const da = {
         red: () => gps.recibe(RED, 'GPSPositionCAN', enRed(lat())),
-        nmea: (utc) => gps.recibe(SAT, 'updatePosition', nmea(RMC(utc === undefined ? 36000000 + reloj.t : utc, lat()))),
+        nmea: (utc, cuando) => gps.recibe(SAT, 'updatePosition', nmea(RMC(utc === undefined ? 36000000 + reloj.t : utc, lat(cuando)))),
         gga: (hdop) => gps.recibe(SAT, 'updatePosition', nmea(GGA(36000000 + reloj.t, lat(), hdop))),
         gnss: () => gps.recibe(GNSS, 'positioning', { latitude: lat(), longitude: -3.5666 }),
         vel: (kmh) => gps.recibe(COCHE, 'statusCarSpeed2', vel(kmh)),
@@ -151,7 +147,7 @@ test('gps: RMC y GGA en mensajes sueltos son una sola posicion', () => {
 
 test('gps: la hora es la del GPS, no la de llegada', () => {
     const m = monta(), retraso = [40, 300, 90, 0, 210, 120, 260, 30];
-    retraso.forEach((r, i) => { m.reloj.t = 10000 + i * 1000 + r; m.da.nmea(43200000 + i * 1000); });
+    retraso.forEach((r, i) => { m.reloj.t = 10000 + i * 1000 + r; m.da.nmea(43200000 + i * 1000, 10000 + i * 1000); });
     assert.strictEqual(m.fixes.length, 8);
     m.fixes.forEach((f, i) => { assert.strictEqual(f.t, 10040 + i * 1000); assert.strictEqual(f.llego, 10000 + i * 1000 + retraso[i]); });
     const sin = monta(); sin.rueda(3, { red: 1 });
@@ -192,7 +188,7 @@ test('gps: odo suma la velocidad del coche', () => {
 
 test('gps: los metros son los del momento de la posicion, no los de cuando llega', () => {
     const m = monta();
-    [0, 400, 0, 200].forEach((r, i) => { m.reloj.t = 10000 + i * 1000 + r; m.da.nmea(43200000 + i * 1000); });
+    [0, 400, 0, 200].forEach((r, i) => { m.reloj.t = 10000 + i * 1000 + r; m.da.nmea(43200000 + i * 1000, 10000 + i * 1000); });
     assert.strictEqual(m.fixes.length, 4);
     m.fixes.forEach((f, i) => { if (i) cerca(f.odo - m.fixes[i - 1].odo, 27.78, 0.05); });
 });
@@ -205,7 +201,7 @@ test('gps: 65535 no es velocidad; sin la del coche se usa la del GPS, y si no la
     r.gps.recibe(RED, 'GPSPositionExtendedCAN', { speedGPSCAN: 32768 + 2778 }); r.reloj.t += 1000; r.da.red();
     cerca(r.fixes[0].v, 27.78, 0.01);
     const n = monta(); n.da.vel(null); n.rueda(5, { red: 1 });
-    cerca(n.fixes[4].v, 33.4, 0.5); assert.strictEqual(n.fixes[0].v, 0);
+    cerca(n.fixes[4].v, 27.8, 0.5); assert.strictEqual(n.fixes[0].v, 0);
 });
 
 test('gps: si el coche deja de dar la velocidad no se queda con la ultima', () => {
@@ -252,12 +248,10 @@ test('gps: se suscribe a todas las fuentes y a la velocidad, y solo lee', () => 
 /* ---------------- del coche al tiempo de vuelta ---------------- */
 test('gps: una tanda en Jarama por la red del coche o por NMEA da los mismos tiempos', () => {
     const jarama = lista().filter((c) => c.id === 'jarama')[0], t = tanda(pista('jarama'), { semilla: 5, vueltas: 6 });
-    const letra = (x, cifras, si, no) => grados(Math.abs(x), cifras) + ',' + (x < 0 ? no : si);
-    const linea = (f) => nmea(suma('GNRMC,' + hhmmss((36000000 + Math.round(f.t)) % 86400000) + ',A,' + letra(f.lat, 2, 'N', 'S') + ',' + letra(f.lon, 3, 'E', 'W') + ',,,251226,,,A'));
-    const enCan = (f) => ({ statusGPSLatitudeCAN: Math.round(f.lat * 3600000) + 2147483648, statusGPSLongitudeCAN: Math.round(f.lon * 3600000) + 2147483648 });
+    const linea = (f) => enNmea(f, 36000000 + f.t);
     const directo = mide(jarama, t.fixes).vueltas;
     // con la hora del GPS no puede cambiar nada; sin ella, lo que baila la llegada de los mensajes (hasta 80 ms)
-    [[SAT, 'updatePosition', linea, 5], [RED, 'GPSPositionCAN', enCan, 100]].forEach(([iface, miembro, escribe, margen]) => {
+    [[SAT, 'updatePosition', linea, 5], [RED, 'GPSPositionCAN', laRed, 100]].forEach(([iface, miembro, escribe, margen]) => {
         const m = monta(), r = azar(9), cero = t.fixes[0].t - 1000;
         t.fixes.forEach((f) => { m.reloj.t = Math.max(m.reloj.t, f.t - cero + 5000 + r() * 80); m.da.vel(f.v * 3.6); m.gps.recibe(iface, miembro, escribe(f)); m.gps.tic(); });
         const { vueltas } = mide(jarama, m.fixes), errores = vueltas.map((v, i) => Math.abs(v.ms - directo[i].ms));

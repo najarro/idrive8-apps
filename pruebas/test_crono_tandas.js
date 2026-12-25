@@ -4,35 +4,14 @@
 
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const { test, corre, cerca, app, percentil } = require('./comun');
 const { azar, pista, tanda, viaje, quieto, CIRCUITOS } = require('./simulador');
+const { monta, carpeta, log, MANANA, LISTA } = require('./montaje');
 
-const G = app('geo'), { lista } = app('circuitos'), { Almacen } = app('almacen'), { Director } = app('director');
-const GPS = Object.freeze({ senal: 'bien', kmh: 100, enMarcha: true, fuente: 'nmea' }), HORA = 3600000, DIA = 24 * HORA;
-const MANANA = new Date(2026, 11, 25, 10, 0, 0).getTime();
-const LISTA = lista(), sin = (id) => LISTA.filter((c) => c.id !== id), de = (id) => LISTA.filter((c) => c.id === id)[0];
-
-const carpetas = [];
-const carpeta = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'crono-')); carpetas.push(d); return d; };
-process.on('exit', () => carpetas.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
-const log = { info: () => undefined, warn: () => undefined };
-
-/** Un Director con el reloj de las posiciones que se le dan. da(fixes, cada): cada(estado, fix) después de cada una. */
-function monta(o) {
-    o = o || {};
-    const reloj = { t: 0 }, ajustes = { record: false, prueba: !!o.prueba, quitadas: 0 };
-    const almacen = o.almacen || new Almacen({ dir: o.dir || null, log, pid: o.pid });
-    const d = new Director({
-        almacen, circuitos: o.circuitos || LISTA, log, fecha: () => new Date((o.empieza || MANANA) + reloj.t),
-        ajustes: { contraRecord: () => ajustes.record, prueba: () => ajustes.prueba, quitaPrueba: () => { ajustes.quitadas++; ajustes.prueba = false; } },
-    });
-    if (o.pantalla) d.pantalla(true);
-    const estado = (mas) => d.estado(reloj.t + (mas || 0), GPS);
-    const da = (fixes, cada) => fixes.forEach((f) => { reloj.t = f.llego; d.fix(f); if (cada) cada(estado(), f); });
-    return { d, almacen, ajustes, estado, da, reloj, vueltas: () => almacen.sesiones().map((s) => s.vueltas) };
-}
+const G = app('geo'), { Almacen } = app('almacen');
+const HORA = 3600000, DIA = 24 * HORA;
+const sin = (id) => LISTA.filter((c) => c.id !== id), de = (id) => LISTA.filter((c) => c.id === id)[0];
 
 /** Une varias grabaciones: el cuentakilómetros y la hora siguen. */
 function seguidas(grabaciones) {

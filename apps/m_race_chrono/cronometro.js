@@ -13,7 +13,7 @@
  * El pit lane puede pasar a 10 m de la pista y el GPS falla en unos cuantos: por la posición no se sabe si se ha entrado
  * en boxes. Se sabe por la velocidad.
  */
-const { plano, conMetros, cruce, HUECO_MS } = require('./geo');
+const { plano, conMetros, cruce, cuadra, HUECO_MS } = require('./geo');
 
 // cruceKmh: más despacio no se cruza la meta (parado, el GPS baila) · lentoKmh durante lentoMs seguidos, o cruzar la meta
 // por debajo de metaKmh: boxes
@@ -59,7 +59,9 @@ class Cronometro {
         const { meta } = this.plano, lejos = (q) => q.x * Math.cos(meta.rumbo) + q.y * Math.sin(meta.rumbo), f = lejos(a) / (lejos(a) - lejos(b));
         const entre = (k, parte) => a[k] + (b[k] - a[k]) * parte;
         const q = { t: a.t + ms, x: entre('x', f), y: entre('y', f), v: entre('v', ms / (b.t - a.t)), odo: entre('odo', f) };
-        const boxes = q.v * KMH < this.reglas.metaKmh, senal = b.t - a.t > HUECO_MS, antes = this.vuelta;
+        // si los metros no salen con ese tiempo, los mensajes se han atascado: el instante del cruce no vale
+        const creible = b.t - a.t <= HUECO_MS && cuadra(Math.hypot(b.x - a.x, b.y - a.y), (a.v + b.v) / 2, b.t - a.t);
+        const boxes = q.v * KMH < this.reglas.metaKmh, senal = !creible, antes = this.vuelta;
         let cerrada = null;
         if (antes) {
             this._apunta(q);

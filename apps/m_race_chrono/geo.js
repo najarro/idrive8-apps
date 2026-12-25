@@ -7,6 +7,7 @@
  *   conMetros(puntos)            los mismos, cada uno con s: metros recorridos hasta él
  *   aligera(puntos)              uno cada 10 m o más: para comparar basta
  *   cruce(a, b, meta)            ms desde a hasta la meta, o null si no la cruza
+ *   cuadra(metros, v, ms)        ¿se hacen esos metros en ese tiempo, a esa velocidad media?
  *   sobre(p, linea, desde, hasta)  { d, s }: a cuánto queda p de la línea y en qué metro; se puede buscar solo en un trozo
  *   coincide(a, b)               ¿son la misma vuelta? Aguanta trozos sin señal
  *
@@ -15,7 +16,7 @@
 const METROS = 111320;                       // por grado de latitud
 const HUECO_MS = 3000;                       // más tiempo entre dos posiciones: falta señal
 const IGUAL_M = 20, CERCA_META_M = 15, GIRO_META = 0.8;
-const CADA_M = 10, ODO_M = 15, ODO_PARTE = 0.05;
+const CADA_M = 10, ODO_M = 15, ODO_PARTE = 0.05, CUADRA_M = 10;
 
 const radianes = (grados) => grados * Math.PI / 180;
 const rumbo = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
@@ -71,6 +72,8 @@ function tiempoHasta(a, b, parte) {
     return T * (Math.abs(A) < 1e-9 ? parte : (-a.v + Math.sqrt(Math.max(0, a.v * a.v - 4 * A * C))) / (2 * A));
 }
 
+const cuadra = (metros, v, ms) => Math.abs(metros - v * ms / 1000) <= CUADRA_M + ODO_PARTE * metros;
+
 function sobre(p, linea, desde, hasta) {
     let mejor = { d: Infinity, s: 0 };
     for (let j = 1; j < linea.length; j++) {
@@ -107,4 +110,4 @@ function coincide(a, b) {
     return !!deA && !!deB && separacion(b, a, deA) < IGUAL_M && separacion(a, b, deB) < IGUAL_M;
 }
 
-module.exports = { plano, distancia, conMetros, aligera, cruce, tiempoHasta, sobre, coincide, rumbo, brujula, girar, HUECO_MS, IGUAL_M };
+module.exports = { plano, distancia, conMetros, aligera, cruce, cuadra, tiempoHasta, sobre, coincide, rumbo, brujula, girar, HUECO_MS, IGUAL_M };

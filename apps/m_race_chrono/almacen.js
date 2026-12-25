@@ -54,7 +54,13 @@ class Almacen {
         this.enDisco = !!o.dir;
         this.archivos = new Archivos(o.dir, o.log);
         this._carga();
+        this.visto = this._quienManda();                 // de quién era el mando la última vez que se leyó todo
         if (this.enDisco) this.archivos.escribe(MANDO, { pid: this.pid });
+    }
+
+    _quienManda() {
+        const m = this.enDisco ? this.archivos.lee(MANDO, (x) => !!x && esNumero(x.pid)) : null;
+        return m && m.pid;
     }
 
     _carga() {
@@ -67,10 +73,11 @@ class Almacen {
 
     mando() {
         if (!this.enDisco) return true;
-        const m = this.archivos.lee(MANDO, (x) => !!x && esNumero(x.pid));
-        if (m && m.pid === this.pid) return true;
-        if (m && vive(m.pid)) return false;
-        this._carga();                                   // el otro ha podido guardar cosas mientras tanto
+        const pid = this._quienManda();
+        if (pid === this.pid) return true;
+        if (pid && vive(pid)) return false;
+        // otro ha podido guardar cosas mientras tanto; si no ha habido otro (el disco no deja escribir), manda lo de memoria
+        if (pid !== this.visto) { this._carga(); this.visto = pid; }
         return this.archivos.escribe(MANDO, { pid: this.pid });
     }
 
@@ -130,12 +137,17 @@ class Almacen {
 
     /** Al pasar del límite se borran los recorridos más viejos; nunca una sesión ni el recorrido de un récord. */
     _haceSitio() {
-        if (this.archivos.total() <= this.max || !this.mando()) return;
+        let total = this.archivos.total();
+        if (total <= this.max || !this.mando()) return;
         const todos = Object.keys(this.losTrazados).reduce((r, k) => r.concat(this.losTrazados[k]), []);
         const records = todos.filter((t) => t.record).map((t) => deRecorrido(t.record.sesion, t.record.n));
         const orden = this.lasSesiones.map((s) => s.id).reverse(), partes = (n) => /^recorridos\/(.+)-(\d+)\.json$/.exec(n) || [n, '', '0'];
         const viejos = this.archivos.nombres('recorridos').filter((n) => records.indexOf(n) < 0).map((n) => ({ n, s: orden.indexOf(partes(n)[1]), v: Number(partes(n)[2]) }));
-        viejos.sort((a, b) => a.s - b.s || a.v - b.v).forEach((x) => { if (this.archivos.total() > this.max) this.archivos.borra(x.n); });
+        viejos.sort((a, b) => a.s - b.s || a.v - b.v).forEach((x) => {
+            if (total <= this.max) return;
+            total -= this.archivos.bytes(x.n);
+            this.archivos.borra(x.n);
+        });
     }
 
     borraSesion(cual) {

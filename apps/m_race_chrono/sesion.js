@@ -75,7 +75,8 @@ class Sesion {
     /** Otro proceso ha podido llevar la sesión un rato: se sigue desde lo último que haya guardado. */
     _alDia() {
         if (!this.almacen.mando()) return;
-        const s = this.almacen.sesiones().filter((x) => !x.cerrada && x.circuito === this.circuito.id && x.prueba === this.datos.prueba)[0];
+        const todas = this.almacen.sesiones(), abierta = todas.filter((x) => !x.cerrada && x.circuito === this.circuito.id && x.prueba === this.datos.prueba)[0];
+        const s = abierta || todas.filter((x) => x.id === this.datos.id)[0];
         if (!s || s === this.guardada) return;
         this.cero += s.empezada - this.datos.empezada;
         this._toma(s);
@@ -129,7 +130,7 @@ class Sesion {
             n, desde: Math.round(v.desde - this.cero), ms, kmhMax: Math.round(v.kmhMax * 10) / 10, motivo: v.motivo,
             sectores: suyos && [a, b, ms - a - b],
         };
-        this.datos = this._juzgada(this.datos, entrada, juicio);
+        this.datos = con(this._juzgada(this.datos, entrada, juicio), { cerrada: false });
         if (!v.motivo) this.puntos = con(this.puntos, { [n]: v.puntos });
         this.cerrada = { llego, ms, dif: igual ? v.ms - this.ref.ms : null, contra: igual ? this.ref.contra : null, motivo: v.motivo, aprox: v.motivo === 'senal', sectores: suyos ? this._contra(entrada.sectores) : SIN_SECTORES };
         this._guarda(n, v);
@@ -147,7 +148,8 @@ class Sesion {
     }
 
     cierra() {
-        if (this.datos.vueltas.length) this.almacen.guardaSesion(con(this.datos, { cerrada: true }));
+        this._alDia();
+        if (this.datos.vueltas.length && !this.datos.cerrada) this.almacen.guardaSesion(con(this.datos, { cerrada: true }));
     }
 }
 
