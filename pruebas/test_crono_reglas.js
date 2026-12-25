@@ -6,7 +6,7 @@ const assert = require('assert');
 const { test, corre, cerca, app, percentil } = require('./comun');
 const { pista, tanda, viaje, quieto, CIRCUITOS } = require('./simulador');
 
-const G = app('geo'), { Cronometro, NORMAL, PRUEBA } = app('cronometro');
+const G = app('geo'), { Cronometro, NORMAL, PRUEBA } = app('cronometro'), { Trazados } = app('trazados');
 
 /* ---------------- simulador.js ---------------- */
 test('simulador: la misma semilla da la misma tanda, y otra semilla no', () => {
@@ -268,6 +268,88 @@ test('cronometro: una posicion repetida o con la hora hacia atras se ignora', ()
     const limpias = mide(p.circuito, fixes).vueltas;
     assert.strictEqual(limpias.length, 2);
     assert.deepStrictEqual(mide(p.circuito, sucias).vueltas, limpias);
+});
+
+/* ---------------- trazados.js ---------------- */
+const vueltasDe = (id, o) => mide(pista(id).circuito, tanda(pista(id), o).fixes).vueltas;
+const juzga = (t, vueltas) => vueltas.map((v, i) => t.juzga(v, i + 1));
+
+test('trazados: la primera vuelta queda por confirmar y la segunda la confirma', () => {
+    const t = new Trazados([]), r = juzga(t, vueltasDe('jarama', { semilla: 1, vueltas: 3 }));
+    assert.deepStrictEqual(r.map((x) => [x.porConfirmar, x.confirma]), [[true, null], [false, 1], [false, null]]);
+    assert(r.every((x) => x.trazado && x.trazado === r[0].trazado));
+    assert.deepStrictEqual(t.cierra(), []);
+    const [c] = t.confirmados();
+    assert.deepStrictEqual([c.id, c.nombre, c.record], [r[0].trazado, '3,9 km', null]);
+    cerca(c.largo, 3910, 80);
+    assert(c.forma.length > 50 && c.forma.length < 400 && c.forma[0].t === 0);
+});
+
+test('trazados: uno ya conocido vale a la primera', () => {
+    const antes = new Trazados([]);
+    juzga(antes, vueltasDe('jarama', { semilla: 1, vueltas: 2 }));
+    const conocidos = JSON.parse(JSON.stringify(antes.confirmados())), t = new Trazados(conocidos);
+    assert.deepStrictEqual(t.juzga(vueltasDe('jarama', { semilla: 9, vueltas: 1 })[0], 1), { trazado: conocidos[0].id, porConfirmar: false, confirma: null });
+    assert.deepStrictEqual(t.confirmados(), conocidos);
+});
+
+test('trazados: ni boxes ni la falta de senal abren uno', () => {
+    const t = new Trazados([]), [v] = vueltasDe('jarama', { semilla: 1, vueltas: 1 });
+    ['boxes', 'senal'].forEach((motivo) => assert.deepStrictEqual(t.juzga(Object.assign({}, v, { motivo }), 1), { trazado: null, porConfirmar: false, confirma: null }));
+    assert.deepStrictEqual([t.cierra(), t.confirmados()], [[], []]);
+});
+
+test('trazados: una vuelta suelta por otro sitio se queda sin confirmar', () => {
+    const t = new Trazados([]), v = vueltasDe('barcelona', { semilla: 3, vueltas: 5, variantes: [0, 0, 2, 0, 0] }), r = juzga(t, v);
+    assert.deepStrictEqual(r.map((x) => x.porConfirmar), [true, false, true, false, false]);
+    assert.deepStrictEqual(t.cierra(), [3]);
+    assert.deepStrictEqual(t.confirmados().map((x) => x.nombre), ['4,7 km']);
+});
+
+test('trazados: dos en la misma sesion', () => {
+    const t = new Trazados([]), r = juzga(t, vueltasDe('motorland', { semilla: 2, vueltas: 4, variantes: [0, 0, 1, 1] }));
+    assert.deepStrictEqual(r.map((x) => x.confirma), [null, 1, null, 3]);
+    // el cuentakilómetros se equivoca un poco: 5.339 m pueden salir como 5,3 o 5,4
+    [5339, 5073].forEach((metros, i) => {
+        const x = t.confirmados()[i];
+        cerca(x.largo, metros, 0.02 * metros);
+        assert.strictEqual(x.nombre, (x.largo / 1000).toFixed(1).replace('.', ',') + ' km');
+    });
+    assert.strictEqual(new Set(t.confirmados().map((x) => x.id)).size, 2);
+});
+
+test('trazados: si dos se llaman igual, el segundo lleva un numero', () => {
+    const t = new Trazados([]);
+    juzga(t, vueltasDe('jerez', { semilla: 1, vueltas: 4, variantes: [0, 0, 1, 1] }));
+    const [uno, otro] = t.confirmados();
+    assert(/^4,[45] km$/.test(uno.nombre), uno.nombre);
+    assert.strictEqual(otro.nombre, uno.nombre + ' (2)');
+});
+
+test('trazados: el siguiente id libre, aunque falte alguno', () => {
+    const lejos = vueltasDe('kotarr', { semilla: 1, vueltas: 2 }), t = new Trazados([{ id: 't4', nombre: '9 km', largo: 9000, forma: [], record: null }]);
+    assert.strictEqual(juzga(t, lejos)[1].trazado, 't5');
+});
+
+test('trazados: una forma con cortes se cambia por la primera sin cortes', () => {
+    const o = { semilla: 6, vueltas: 3 }, { verdad } = tanda(pista('jarama'), o), t = new Trazados([]);
+    const huecos = () => { const f = t.confirmados()[0].forma; return f.slice(1).filter((p, i) => p.t - f[i].t > 3000).length; };
+    const v = vueltasDe('jarama', Object.assign({ cortes: [[verdad[0].desde / 1000 + 40, 6], [verdad[1].desde / 1000 + 70, 6]] }, o));
+    assert.deepStrictEqual(v.map((x) => x.motivo), [null, null, null]);
+    t.juzga(v[0], 1); t.juzga(v[1], 2);
+    assert.strictEqual(huecos(), 1);
+    t.juzga(v[2], 3);
+    assert.strictEqual(huecos(), 0);
+});
+
+test('trazados: dos vueltas en una, por no ver la meta, no son una vuelta buena', () => {
+    const v = vueltasDe('jarama', { semilla: 1, vueltas: 5 }), t = new Trazados([]);
+    juzga(t, v.slice(0, 2));
+    const [a, b] = v.slice(2, 4), dA = a.puntos[a.puntos.length - 1].odo;
+    const doble = Object.assign({}, a, { ms: a.ms + b.ms, puntos: G.conMetros(a.puntos.concat(b.puntos.slice(1).map((p) => Object.assign({}, p, { t: p.t + a.ms })))) });
+    assert(doble.puntos[doble.puntos.length - 1].odo > dA);
+    assert.strictEqual(t.juzga(doble, 3).porConfirmar, true);
+    assert.deepStrictEqual(t.cierra(), [3]);
 });
 
 corre();
