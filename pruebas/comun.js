@@ -31,4 +31,10 @@ async function corre() {
 /** El valor que deja por debajo a esa parte de la lista (0,5: la mediana). */
 const percentil = (lista, parte) => lista.slice().sort((a, b) => a - b)[Math.floor((lista.length - 1) * parte)];
 
-module.exports = { test, corre, cerca, app, percentil, RAIZ, APP };
+/** Pasa esas posiciones por un cronómetro nuevo. */
+function mide(circuito, fixes, reglas) {
+    const { Cronometro, NORMAL } = app('cronometro'), c = new Cronometro({ circuito, reglas: reglas || NORMAL });
+    return { c, vueltas: fixes.map((f) => c.posicion(f)).filter(Boolean) };
+}
+
+module.exports = { mide, test, corre, cerca, app, percentil, RAIZ, APP };
