@@ -523,3 +523,108 @@ Carpetas: `circuitos.json`, `trazados/<circuito>.json`, `sesiones/<id>.json`, `r
 - [ ] **Paso 5:** revisión de código de toda la rama, arreglos y repaso del diseño sección a sección. Lo que no se haya podido comprobar se dice.
 
 **Fuera de este plan, en manos del usuario:** el resultado de la Sonda, la prueba en la calle, la prueba en circuito y subirlo a GitHub.
+
+---
+
+## Lo que se decidió al programarla
+
+Cada una dice qué se decidió, por qué y qué pasa si está mal.
+
+**Antes de empezar**
+
+- Los títulos de las tareas pasan a «### Task N» — el guion que las extrae solo entiende esa palabra — nada si está mal.
+
+**Tarea 1**
+
+- Navarra 4300 m en vez de 3960 — el trazado de 3960 estaba montado con caminos de servicio; la pista es una vía cerrada de 4302 m en OSM — si OSM está mal dibujado, solo afecta a pruebas; se mira en la tarea 7.
+- Barcelona 4660/4675/3000 en vez de 4660/4730 — la de 4730 incluía la vuelta de penalización de MotoGP — nada para el usuario.
+- Vías de servicio, grava y hormigón fuera del extractor; el sentido lo fija la tabla cuando el mapa no lo dice (Calafat por comprobar en la 7).
+
+**Tarea 3**
+
+- Si el GPS pone el carril de boxes a más de 15 m de la meta, entrada y salida quedan en una sola vuelta 'boxes' (70 de 320 tandas simuladas) — ninguna de las dos cuenta, da igual — si alguien quiere ver dos filas, verá una.
+- Un segundo cruce con menos de 200 m recorridos se ignora (no estaba en el plan) — parado en boxes junto a la meta el GPS la cruzaba dos veces y salía una vuelta de más en 2 de 320 tandas — un circuito de menos de 200 m no se podría cronometrar.
+
+**Tarea 4**
+
+- Para ser el mismo trazado el largo también tiene que cuadrar (15 %) — cruzar boxes sin parar por un carril alejado juntaba dos vueltas en una «buena» del doble de tiempo — dos trazados con más de 15 % de diferencia de cuentakilómetros nunca se confunden.
+- Las pruebas aceptan 5,3 o 5,4 km (y 4,4 o 4,5) — el nombre sale del cuentakilómetros, que se equivoca un poco — el nombre puede diferir 0,1 km del oficial.
+
+**Tarea 6**
+
+- Las pruebas de reglas van en dos archivos, test_crono_reglas.js y test_crono_vueltas.js (nuevo) — uno solo pasaba de 400 líneas — nada.
+- Kotarr se prueba con las condiciones de prueba — es tan revirado que el simulador no pasa de 100 km/h — un circuito nuevo donde nunca se pase de 100 km/h no se aprende fuera del modo prueba (lo dice el diseño); Kotarr está en la lista.
+
+**Tarea 7**
+
+- El sentido de la marcha se confirma con la parrilla pintada en la foto (14 circuitos) o con el carril de boxes (Ascari, Andalucía) y con OpenStreetMap, no con un plano público — la foto es mejor prueba — si alguno se rueda al revés, la app no cuenta vueltas en su meta y aprende otra con la pantalla abierta.
+- Jarama tiene tres líneas en la recta (3208, 3319 y 3623 m); se usa la de la torre de control — el tiempo de vuelta es el mismo con cualquiera, solo cambia unas décimas entre vueltas distintas.
+- Navarra vuelve a 3930 m (sustituye al ruling de la tarea 1: 4300 daba un rodeo por la grava); el extractor une puntas a menos de 30 m solo ahí — solo afecta a pruebas.
+- Ninguna excepción en la prueba «cada meta está en la pista»: las 16 están a menos de 6 m del trazado.
+
+**Tarea 8**
+
+- Un archivo más de los previstos, archivos.js (escritura en .tmp, fsync, cambio de nombre, apartar dañados), para que almacen.js solo trate de sesiones y trazados — si sobra, es un require de más.
+- Los puntos se guardan como listas de números redondeadas (ms, 7 decimales de grado, 0,01 m/s, 0,1 m) y no como objetos — ocupan la tercera parte — el error que añade es de centímetros.
+
+**Tarea 9**
+
+- Si no hay velocidad del coche ni del GPS, se calcula con las posiciones — el plan no lo decía y sin velocidad no se contaría ninguna vuelta — es menos exacta, pero solo sale si falla lo demás.
+- Los metros (odo) se corrigen al momento de la posición (llego − t) — así el retraso del mensaje no los mueve — sin efecto si la fuente no trae hora.
+- Para cambiar de fuente fuera de vuelta hacen falta 3 posiciones más en 10 s; con menos se queda — evita ir y venir entre dos parecidas — podría tardar unos segundos en pasar a la mejor.
+- Si un mensaje NMEA trae varias posiciones se usa la última — no se sabe si en el M2 pasa; la Sonda lo dirá — si pasara, se mediría a menos ritmo del posible.
+
+**Tarea 10**
+
+- La sesión va en sesion.js aunque director.js no llegaba a 400 líneas — cada archivo tiene un solo trabajo — sin coste.
+- Una meta aprendida solo le quita la sesión a otra tras dos vueltas seguidas sin pasar por la de la sesión; una de la lista se la quita al cruzarla — así saltarse la meta por boxes no inventa un circuito — al rodar en otro sentido, el cambio tarda dos vueltas, que se cuentan igualmente.
+- Para aprender, la vuelta tiene que ser de un tirón (sin cortes de más de 3 s ni paradas) y el circuito no se guarda hasta cerrar su primera vuelta — evita circuitos falsos — con mal GPS tardará una vuelta más.
+- Una sesión que quedó abierta en las últimas dos horas se retoma aunque la app se haya cerrado de golpe; se pierde solo la vuelta en curso.
+- «Vuelta cerrada» enseña durante 8 s los tres sectores de esa vuelta — si no, el tercero no se vería nunca.
+- Los mejores tiempos se calculan siempre de las sesiones guardadas, no de un dato aparte — no se pueden contradecir.
+
+**Tarea 11**
+
+- Al cerrar una vuelta, «contra …» dice con qué se comparó esa vuelta, no con qué se compara la siguiente (sesion.js y director.js, con prueba) — sin esto diría «contra tu mejor de hoy» tras compararse con el récord.
+- «vuelta 5 terminada» en el título durante los 8 s — distingue de un vistazo el tiempo parado del que corre.
+
+**Tarea 12**
+
+- Vueltas recibe también memoria() (dónde está la memoria USB), y pinta() recibe { senal, prueba, demo, parado } — la cabecera los necesita — sin coste.
+- Se compara la mejor vuelta con las del mismo trazado; en la lista manda el trazado más rodado de la sesión — si no, la variante corta saldría siempre como mejor.
+- Donde no se puede tocar (la pantalla de BMW sin el dibujante) solo se ve la lista, sin abrir sesiones — la app pide el dibujante 2.1.15, así que es solo un respaldo.
+
+**Tarea 13**
+
+- Las pruebas de la app entera van en pruebas/test_crono_app.js, no en test_crono_pantalla.js — esa pasaría de 400 líneas — sin coste.
+- Circuitos.json, demo.json y DATOS.txt van en datos/ y se leen con kit/pack.js — el compilador del kit no mete en el paquete los archivos sueltos que no sean .js: la app no habría arrancado en el coche (visto al compilarla; hay prueba) — sin coste.
+- El máximo guardado baja de 40 MB (diseño aprobado) a 14 MB — el kit da 20 MB a cada app y el instalador del coche los reserva de un fondo común a todas: pedir más puede impedir instalar esta u otras — quedan más de mil vueltas con recorrido; al llenarse se borran antes los recorridos viejos, nunca tiempos ni récords. Diseño corregido.
+- No se espera a las señales del coche para abrir la app, y si una falla las demás siguen (gps.js) — un servicio que no conteste dejaría la pantalla en negro — sin coste.
+- La demostración sale de tools/hace_demo.js y da vueltas sin fin; se para sola si nadie la mira 5 s — sin coste.
+- Con la demostración puesta no se aprenden circuitos, pero el cronómetro de verdad sigue contando por detrás — olvidarla puesta en circuito no pierde vueltas — un circuito nuevo no se aprendería hasta quitarla.
+
+**Tras la revisión final**
+
+- Un salto de la hora de 1 s o menos en una curva por debajo de unos 35 km/h no se nota — son menos de 8 m, igual que un mensaje tarde frenando — si pasara, esa vuelta contaría con hasta 1 s de error.
+- Un circuito aprendido se vigila hasta 1 km más allá de su punto más lejano, y no 3 km — el diseño decía 3 km para todos, pero también promete aprender circuitos de hasta 25 km — la sesión tarda algo más en cerrarse al irse de uno grande.
+- Un circuito aprendido solo se conserva si la sesión acaba con dos vueltas iguales — el diseño llama fracaso a crear circuitos por la calle — quien dé una sola vuelta cronometrada en un circuito desconocido la pierde.
+- La demostración se quita sola al apagar y al arrancar (cambia lo decidido en la tarea 13) — olvidada, en pista se verían tiempos inventados y no se aprenderían circuitos — hay que volver a ponerla cada vez.
+- NMEA solo gana por traer hora si da 5 posiciones en 10 s — más lenta, todas las vueltas saldrían «Sin señal» — entre una y otra se pierde algo de precisión.
+- Un atasco de mensajes solo quita la vuelta si pilla la meta — en otro sitio no cambia el tiempo — con una fuente sin hora y mensajes que bailan 0,3 s se descarta un 5 % de vueltas (24 de 474 simuladas); con 80 ms, ninguna; con hora y hasta 0,8 s de retraso, 3 de 474.
+- Formatos y ritmo reales del GPS, dos procesos en el coche, y CPU, memoria y disco de la pantalla: no se pueden comprobar aquí — lo dirán la Sonda y la primera prueba — si van mal habrá que ajustar.
+- La posición de las 16 metas sobre la foto la comprobé yo al hacer la lista; el revisor no la ha repetido — si una estuviera mal, los tiempos valdrían entre sí pero no contra el oficial.
+- No se ha ejecutado con Node 8 de verdad, solo se ha comprobado la sintaxis — si faltara alguna función, la app no abriría en el coche; se vería al instalarla.
+- Cruzar la meta a menos de 80 km/h sigue siendo «Boxes» — regla aprobada — en un circuito muy lento quitaría vueltas normales.
+- Al abrirse otro proceso se pierde la vuelta en curso — ya decidido en la tarea 10 — se abre en el paddock, no en pista.
+- Un atajo que solo se aparta más de 20 m en una posición cuenta como el mismo trazado — regla aprobada, para aguantar un salto suelto del GPS — un recorte de menos de 2 s podría contar.
+- La velocidad del cruce es la de cuando llega el mensaje — la diferencia es de centésimas — sin medir en el coche.
+
+**Detalles menores sin tocar**
+
+- Parado con contacto sigue apuntando posiciones.
+- EnMarcha es false si nadie da la velocidad.
+- Sesión con fecha mala si el reloj del coche está mal al empezar.
+- Borrar sin el mando dice «Prueba otra vez».
+- Los .roto no cuentan para el límite.
+- El simulador salta de lado en su meta a 10 Hz y ninguna prueba usa otro ritmo.
+- Trazados.cierra() solo se usa en pruebas.
