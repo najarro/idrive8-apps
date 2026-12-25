@@ -1,0 +1,53 @@
+{
+  "id": "sonda_gps",
+  "title": "Sonda GPS",
+  "description": "Qué señales de GPS llegan en este coche y cuántas posiciones nuevas por segundo da cada una. Solo lee y no guarda dónde estás.",
+  "version": "0.1.0",
+  "vendor": "custom",
+  "loggingId": "OAGP",
+  "iconGlyph": "GPS",
+  "mguHmi": ["ID8"],
+  "requires": { "idrive7-renderd": "2.1.15" },
+  "signals": {
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "_optional": "velocidad del coche; sin ella se mide también parado",
+      "statusCarSpeed2": "rs"
+    },
+    "de.bmw.infotainment.GPSData": {
+      "_optional": "GPS en la red del coche",
+      "GPSPositionCAN": "rs",
+      "GPSPositionExtendedCAN": "s"
+    },
+    "de.bmw.infotainment.navigation.PositioningCAN": {
+      "_optional": "receptor de la pantalla",
+      "statusGpsPosition": "rs",
+      "statusGpsPositionExtension": "s"
+    },
+    "de.bmw.infotainment.SatellitePositioning": {
+      "_optional": "frases NMEA del receptor",
+      "_broadcasts": ["updatePosition"]
+    },
+    "de.bmw.infotainment.navigation.positioning.Positioning": {
+      "_optional": "posición de la navegación",
+      "_instances": "Main_Instance",
+      "currentLocation": "rs",
+      "rawPositionData": "rs"
+    },
+    "de.bmw.infotainment.navigation.externalize.adasng.Positioning": {
+      "_optional": "posición para los asistentes de conducción",
+      "_broadcasts": ["deadReckoningPosition", "gPSPosition"]
+    },
+    "de.bmw.sensors.gnss.GnssPositioning": {
+      "_optional": "unidad de satélites",
+      "_broadcasts": ["positioning"]
+    }
+  },
+  "screens": [
+    { "name": "MAIN", "kind": "canvas", "title": "Sonda GPS",
+      "buttons": [["BTN_RESET", "Empezar de cero"], ["BTN_QR", "Resultado en QR"], ["BTN_SETTINGS", "Ajustes"]] }
+  ],
+  "settings": [
+    { "key": "demo", "label": "Demo data", "type": "choice", "default": "off",
+      "options": [["off", "Never"], ["on", "Always"]] }
+  ]
+}
