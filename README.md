@@ -34,9 +34,11 @@ el circuito, abre la sesión al pasar por meta y guarda cada vuelta. Solo lee: n
 - **Probar fuera de circuito** (en Ajustes) sirve para comprobar en la calle que funciona, respetando los límites. Se quita solo
   al apagar el coche, igual que los datos de demostración.
 
-**Por ahora solo está probada en el emulador y con vueltas simuladas, no en un coche.** La Sonda GPS ha medido en un M2 G87 una
-posición por segundo con su hora; con ese ritmo, las simulaciones dan un error típico de 0,02 s por vuelta (0,05 s si faltara la
-hora). Cuántos metros se desvía cada posición no está medido: ahí la simulación usa un supuesto. No sustituye al cronometraje oficial.
+**Funciona en un M2 G87, probada una vez en la calle** con «Probar fuera de circuito»: aprendió sola el recorrido, contó la vuelta y
+comparó la siguiente en directo. Falta probarla en un circuito y comparar sus tiempos con los de otro cronómetro. La Sonda GPS ha
+medido en ese coche una posición por segundo con su hora; con ese ritmo, las simulaciones dan un error típico de 0,02 s por vuelta
+(0,05 s si faltara la hora). Cuántos metros se desvía cada posición no está medido: ahí la simulación usa un supuesto. No sustituye
+al cronometraje oficial.
 
 Todo se queda en el coche, en un máximo de 14 MB, y no se envía nada a internet. El CSV que copies a USB dice dónde has estado.
 RaceChrono es otra app, de otros autores; esta no tiene relación con ella.

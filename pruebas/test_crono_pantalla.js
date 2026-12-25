@@ -56,6 +56,14 @@ const es = (cambios) => Object.assign({}, RODANDO, cambios), VACIO = { vuelta: n
 const cerrada = (c) => es({ fase: 'cerrada', vuelta: 6, sectores: [S(36200, -400), S(34000, 100), S(42600, 0)], cerrada: Object.assign({ ms: 112800, dif: -700, motivo: null, aprox: false }, c) });
 const pinta = (estado, o) => { const cv = lienzo(o && 'lugar' in o ? o.lugar : ID8); crono(cv, theme('azul'), estado, { parado: !!(o && o.parado) }); return cv; };
 
+test('crono: el nombre va en mayusculas, pero la unidad no', () => {
+    const titulo = (cambios) => dice(pinta(es(cambios))), nuevo = { circuito: 'Circuito nuevo · 3,3 km', trazado: '3,3 km', vuelta: 2 };
+    assert(titulo(nuevo).indexOf('CIRCUITO NUEVO · 3,3 km · vuelta 2') >= 0, titulo(nuevo));
+    const repetido = Object.assign({}, VACIO, { fase: 'esperando', circuito: 'Circuito nuevo · 12,3 km (2)', trazado: '12,3 km' });
+    assert(titulo(repetido).indexOf('CIRCUITO NUEVO · 12,3 km (2)') >= 0, titulo(repetido));
+    assert(titulo({}).indexOf('JARAMA · 3,9 km · vuelta 5') >= 0, titulo({}));
+});
+
 test('crono: cabe en todas las fases, en las dos pantallas', () => {
     const nombres = lista().map((c) => c.nombre).concat('Circuito nuevo · 12,3 km (2)', 'Barcelona-Catalunya · otra meta (2)').sort((a, b) => b.length - a.length).slice(0, 3).concat('Jarama');
     const fases = [];

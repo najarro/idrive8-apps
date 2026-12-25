@@ -27,7 +27,9 @@ function cifras(cv, s, x, y, tam, color) {
     }, x);
 }
 
-const lugar = (e) => conTrazado(e.circuito, e.trazado).replace(e.circuito, e.circuito.toUpperCase());
+/** El nombre en mayúsculas, menos la unidad de los aprendidos: «CIRCUITO NUEVO · 3,3 km». */
+const enGrande = (nombre) => nombre.toUpperCase().replace(/(\d) KM\b/g, '$1 km');
+const lugar = (e) => conTrazado(e.circuito, e.trazado).replace(e.circuito, enGrande(e.circuito));
 
 function pintaSectores(cv, t, x, ancho, e) {
     const { y, alto, hueco, inclina } = SECTORES, w = (ancho - 2 * hueco + 2 * inclina) / 3;
