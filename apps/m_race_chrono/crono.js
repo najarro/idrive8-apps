@@ -4,7 +4,7 @@
  *
  *   pinta(cv, tema, estado, { parado })     estado: Director.estado(); parado: hay una franja roja encima de la página
  */
-const { texto, pieza, marco, colorDif, AMBAR, RAYA } = require('./pista');
+const { texto, conTrazado, pieza, marco, colorDif, AMBAR, RAYA } = require('./pista');
 const { tiempo, diferencia, sector } = require('./tiempos');
 const { GRANDE } = require('./letras');
 const medidas = require('./medidas');
@@ -27,7 +27,7 @@ function cifras(cv, s, x, y, tam, color) {
     }, x);
 }
 
-const lugar = (e) => [e.circuito.toUpperCase(), e.trazado && e.circuito.indexOf(e.trazado) < 0 && e.trazado].filter(Boolean).join(' · ');
+const lugar = (e) => conTrazado(e.circuito, e.trazado).replace(e.circuito, e.circuito.toUpperCase());
 
 function pintaSectores(cv, t, x, ancho, e) {
     const { y, alto, hueco, inclina } = SECTORES, w = (ancho - 2 * hueco + 2 * inclina) / 3;

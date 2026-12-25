@@ -3,6 +3,8 @@
  * pista.js - el estilo de la app: colores, piezas inclinadas y cabecera. El mismo de Panel M2.
  *
  *   texto(cv, s, x, y, tam, color, { der, centro, ancho, grande })   ancho: si no cabe, letra más pequeña; devuelve su ancho
+ *   corto(cv, s, x, y, tam, color, ancho)                            como texto, pero si no cabe ni encogido lo corta
+ *   conTrazado(nombre, trazado)                                      «Jarama · 3,9 km»
  *   pieza(cv, x, y, w, h, color, inclina)                            un rectángulo inclinado; w incluye la inclinación
  *   marco(cv, t, cual, { senal, prueba, demo })                      borra y pone la cabecera, en la pestaña cual
  *   colorDif(t, ms)                                                  verde si se gana, rojo si se pierde
@@ -32,6 +34,18 @@ function texto(cv, s, x, y, tam, color, o) {
     f.align = o.der ? 'right' : o.centro ? 'center' : 'left';
     return cv.text(s, x, y, tam, color, f);
 }
+
+/** Un texto que puede ser largo, como un error: encoge hasta poder leerse y, si ni así cabe, se corta. */
+const LEGIBLE = 26;
+function corto(cv, s, x, y, tam, color, ancho) {
+    const cabe = (q) => cv.textWidth(q, LEGIBLE, { font: TEXTO, literal: true }) <= ancho;
+    let q = s;
+    while (!cabe(q)) q = q.slice(0, -2) + '…';
+    return texto(cv, q, x, y, tam, color, { ancho });
+}
+
+/** «Jarama · 3,9 km»; sin repetirlo si el nombre ya lo dice. */
+const conTrazado = (nombre, trazado) => (trazado && nombre.indexOf(trazado) < 0 ? nombre + ' · ' + trazado : nombre);
 
 function pieza(cv, x, y, w, h, color, inclina) {
     cv.quad([[x + inclina, y], [x + w, y], [x + w - inclina, y + h], [x, y + h]], color);
@@ -82,4 +96,4 @@ function marco(cv, t, cual, e) {
     else cabecera(cv, t, 0, 0, cv.w - 96 - cv.textWidth(CREDIT, 12), ALTO_FRANJA, medidas(cv.place).x, PESTANAS, cual, avisos);
 }
 
-module.exports = { texto, pieza, marco, cabecera, colorDif, HIELO, ROJO, VERDE, AMBAR, RAYA };
+module.exports = { texto, corto, conTrazado, pieza, marco, cabecera, colorDif, HIELO, ROJO, VERDE, AMBAR, RAYA };

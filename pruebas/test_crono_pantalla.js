@@ -137,4 +137,127 @@ test('la cabecera: pestanas, avisos y como va el GPS', () => {
     pinta(RODANDO).textos.forEach((x) => assert(x.y * ID8.scale + ID8.oy >= 101, x.s));
 });
 
+/* ---------------- la página de vueltas ---------------- */
+const { Vueltas } = app('vueltas'), { Almacen } = app('almacen');
+const SILENCIO = { info: () => undefined, warn: () => undefined }, DIEZ = new Date(2026, 11, 25, 10, 30).getTime();
+const vuelta = (n, ms, mas) => Object.assign({ n, desde: n * 120000, ms, kmhMax: 214.6, motivo: null, trazado: 't1', porConfirmar: false, sectores: [ms / 3, ms / 3, ms / 3] }, mas);
+const sesion = (id, mas) => Object.assign({ id, circuito: 'jarama', empezada: DIEZ, dia: '2026-12-25', prueba: false, cerrada: true, vueltas: [vuelta(1, 112800), vuelta(2, 112100), vuelta(3, 95000, { motivo: 'boxes', trazado: null, sectores: null })] }, mas);
+const APRENDIDO = { id: 'nuevo-7', nombre: 'Circuito nuevo · 4,4 km', lat: 41, lon: -2, rumbo: 90, deLaLista: false, prueba: false, creado: 7 };
+const punto = (t) => ({ t, lat: 40.6 + t / 1e7, lon: -3.58, v: 40, odo: t / 25 });
+
+/** La página, con lo de fuera a mano: si se rueda, qué sesión está en curso, la hora y la memoria USB. */
+function monta(sesiones, o) {
+    const almacen = new Almacen({ dir: null, log: SILENCIO }), fuera = Object.assign({ marcha: false, curso: null, t: 0, usb: null }, o);
+    almacen.guardaCircuito(APRENDIDO);
+    almacen.guardaTrazados(lista().filter((c) => c.id === 'jarama')[0], [{ id: 't1', nombre: '3,9 km', largo: 3850, forma: [{ t: 0, x: 0, y: 0, v: 40, odo: 0, s: 0 }, { t: 1000, x: 40, y: 0, v: 40, odo: 40, s: 40 }], record: { ms: 112100, sesion: 's-1', n: 2 } }]);
+    sesiones.forEach((s) => { almacen.guardaSesion(s); s.vueltas.forEach((v) => almacen.guardaRecorrido(s.id, v.n, [punto(0), punto(1000)])); });
+    const pagina = new Vueltas({ almacen, circuitos: lista(), enMarcha: () => fuera.marcha, enCurso: () => fuera.curso, reloj: () => fuera.t, memoria: () => fuera.usb, log: SILENCIO });
+    const ve = (lugar, parado) => { const cv = lienzo(lugar === undefined ? ID8 : lugar); pagina.pinta(cv, theme('azul'), { senal: 'bien', prueba: true, demo: true, parado: !!parado }); return cv; };
+    const boton = (cual) => ve().targets.filter((q) => q.key === cual)[0];
+    return { almacen, pagina, fuera, ve, boton, toca: (cual) => { const b = boton(cual); assert(b, 'no se puede tocar ' + cual); return b.run(); }, dice: () => dice(ve()) };
+}
+const colorDe = (cv, s) => { const t = cv.textos.filter((x) => x.s === s)[0]; assert(t, 'no sale ' + s); return t.color; };
+
+test('lista de sesiones: circuito, trazado, dia, vueltas y mejor', () => {
+    assert(/Todavía no hay sesiones/.test(monta([]).dice()));
+    const m = monta([sesion('s-1'), sesion('s-2', { circuito: 'nuevo-7', empezada: DIEZ - 26 * 3600000, dia: '2026-12-24', prueba: true, vueltas: [vuelta(1, 65000, { trazado: null, porConfirmar: true })] }), sesion('s-3', { circuito: 'ya-no-esta', empezada: DIEZ - 1e10, dia: '2026-08-31' })]);
+    const cv = m.ve(), d = dice(cv);
+    ['Jarama', '3,9 km', '25 dic 2026, 10:30', '3', '1:52,1', 'Circuito nuevo · 4,4 km', '24 dic 2026, 8:30', 'prueba', '31 ago 2026'].forEach((s) => assert(d.indexOf(s) >= 0, 'falta «' + s + '» en ' + d));
+    assert(d.indexOf('1:05,0') < 0, 'una vuelta sin confirmar no es la mejor de una sesión terminada');
+    assert.strictEqual(cv.targets.length, 3);
+    m.toca('sesion:s-1'); assert(/Borrar sesión/.test(m.dice()));
+    m.toca('atras'); assert(m.dice().indexOf('Borrar sesión') < 0);
+    m.fuera.curso = 's-2'; assert(/1:05,0/.test(m.dice()), 'en la que está en curso, sí');
+});
+
+test('dentro de una sesion: numero, tiempo, sectores y velocidad; las que no cuentan, atenuadas y con su motivo', () => {
+    const vueltas = [vuelta(1, 112800), vuelta(2, 112100, { sectores: [36200, 34100, 41800], kmhMax: 198.4 }), vuelta(3, 95000, { motivo: 'boxes', trazado: null, sectores: null }),
+        vuelta(4, 113000, { motivo: 'senal', trazado: null, sectores: null }), vuelta(5, 101000, { trazado: null, porConfirmar: true, sectores: null })];
+    const m = monta([sesion('s-1', { vueltas })]), t = theme('azul');
+    m.pagina.abre('s-1');
+    const cv = m.ve(), d = dice(cv);
+    ['Jarama', '1:52,8', '1:52,1', '36,2', '34,1', '41,8', '198', 'Boxes', '≈1:53,0', 'Sin señal', 'Incompleta'].forEach((s) => assert(d.indexOf(s) >= 0, 'falta «' + s + '» en ' + d));
+    assert.deepStrictEqual(['1:52,1', '1:52,8', '1:35,0', '≈1:53,0', '1:41,0'].map((s) => colorDe(cv, s)), [VERDE, t.text, t.dim, t.dim, t.dim]);
+    m.fuera.curso = 's-1';
+    assert(/Por confirmar/.test(m.dice()) && m.dice().indexOf('Incompleta') < 0);
+    // con dos trazados, cada vuelta dice el suyo
+    const dos = monta([sesion('s-1', { vueltas: [vuelta(1, 112800), vuelta(2, 80000, { trazado: 't2' })] })]);
+    dos.pagina.abre('s-1'); assert((dos.dice().match(/3,9 km/g) || []).length === 2, dos.dice());
+});
+
+test('Copiar a USB: copia la sesion abierta y dice como ha ido', async () => {
+    const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'crono-usb-'));
+    try {
+        const m = monta([sesion('s-1'), sesion('s-2', { empezada: DIEZ - 1e8 })]); m.pagina.abre('s-2');
+        await m.toca('copiar'); assert(/Sin memoria USB/.test(m.dice()), m.dice());
+        m.fuera.usb = dir; const va = m.toca('copiar');
+        assert(/Copiando/.test(m.dice()) && !m.boton('copiar'), 'mientras copia no se puede volver a pulsar'); await va;
+        assert(/Copiada: m-race-chrono-jarama-s-2\.csv/.test(m.dice()), m.dice()); assert.deepStrictEqual(fs.readdirSync(dir), ['m-race-chrono-jarama-s-2.csv']);
+        m.fuera.usb = path.join(dir, 'no-esta', 'a'.repeat(120)); await m.toca('copiar');
+        assert(/No se ha podido copiar/.test(m.dice())); PANTALLAS.forEach(([lugar, nombre]) => repasa(m.ve(lugar), nombre + ' con el error'));
+        m.pagina.atras(); m.pagina.abre('s-1'); assert(!/No se ha podido/.test(m.dice()), 'el aviso era de la otra sesión');
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('Borrar sesion pide confirmacion', () => {
+    const m = monta([sesion('s-1'), sesion('s-2', { empezada: DIEZ - 1e8, circuito: 'nuevo-7' })]), quedan = () => m.almacen.sesiones().map((s) => s.id);
+    m.pagina.abre('s-1'); m.toca('borrar');
+    assert(/Pulsa otra vez para borrar/.test(m.dice())); assert.strictEqual(quedan().length, 2);
+    m.fuera.t = 5001; assert(!/Pulsa otra vez/.test(m.dice()), 'se olvida a los 5 s');
+    m.toca('borrar'); m.pagina.atras(); m.pagina.abre('s-2'); assert(!/Pulsa otra vez/.test(m.dice()), 'se olvida al cambiar de sesión');
+    m.toca('borrar'); assert.strictEqual(quedan().length, 2);
+    m.fuera.t += 4900; m.toca('borrar'); assert.deepStrictEqual(quedan(), ['s-1']);
+    assert(/Sesión borrada\. También se olvida «Circuito nuevo · 4,4 km»/.test(m.dice()), m.dice()); assert(m.boton('sesion:s-1'), 'vuelve a la lista');
+    m.pagina.abre('s-1'); m.toca('borrar'); m.toca('borrar'); assert(/Sesión borrada/.test(m.dice()) && !/olvida/.test(m.dice()));
+    assert(/Todavía no hay sesiones/.test(m.dice()));
+    m.fuera.t += 60000; assert(!/Sesión borrada/.test(m.dice()));
+});
+
+test('si el almacen no puede borrarla, lo dice', () => {
+    const m = monta([sesion('s-1')]); m.pagina.abre('s-1');
+    m.almacen.borraSesion = () => ({ olvidado: null });          // otro proceso tiene el mando
+    m.toca('borrar'); m.toca('borrar'); assert(/No se ha podido borrar/.test(m.dice()), m.dice());
+});
+
+test('en marcha los dos botones estan apagados', () => {
+    const m = monta([sesion('s-1')]); m.pagina.abre('s-1');
+    const antes = { copiar: m.boton('copiar'), borrar: m.boton('borrar') };
+    m.toca('borrar');
+    const otra = m.boton('borrar'); m.fuera.marcha = true;
+    assert(!m.boton('copiar') && !m.boton('borrar')); assert(m.boton('atras'), 'mirar sí se puede');
+    assert(!/Pulsa otra vez/.test(m.dice())); assert(/Borrar sesión/.test(m.dice()));
+    otra.run(); antes.borrar.run(); assert.strictEqual(m.almacen.sesiones().length, 1, 'arrancó entre el primer toque y el segundo');
+    m.fuera.marcha = false; assert(!/Pulsa otra vez/.test(m.dice()));
+    m.fuera.marcha = true; return Promise.resolve(antes.copiar.run()).then(() => assert(!/Sin memoria/.test(m.dice())));
+});
+
+test('la sesion en curso no se puede borrar', () => {
+    const m = monta([sesion('s-1')], { curso: 's-1' }); m.pagina.abre('s-1');
+    assert(!m.boton('borrar') && m.boton('copiar'));
+    m.fuera.curso = null; const b = m.boton('borrar'); b.run(); m.fuera.curso = 's-1'; b.run();
+    assert.strictEqual(m.almacen.sesiones().length, 1);
+});
+
+test('40 vueltas y 40 sesiones se pueden recorrer, y nada se sale', () => {
+    const LARGO = { circuito: 'nuevo-7', prueba: true };
+    const vueltas = Array.from({ length: 40 }, (_, i) => vuelta(i + 1, 754500 + i, { sectores: [254500, 254500, 254500], trazado: i % 2 ? 't1' : 't2', kmhMax: 254.6, motivo: [null, 'boxes', 'senal'][i % 3] }));
+    const m = monta(Array.from({ length: 40 }, (_, i) => sesion('s-' + (10 + i), Object.assign({ empezada: DIEZ - i * 1e7, vueltas }, i % 2 ? LARGO : null))));
+    m.almacen.guardaCircuito(Object.assign({}, APRENDIDO, { nombre: 'Barcelona-Catalunya · otra meta (2)' }));
+    const recorre = (clave) => {
+        const vistas = {}; let pasos = 0;
+        do { [false, true].forEach((parado) => PANTALLAS.forEach(([lugar, nombre]) => { const cv = m.ve(lugar, parado); repasa(cv, nombre + ' ' + clave + ' ' + pasos); if (parado) cv.textos.filter((t) => t.y + t.h > 40).forEach((t) => assert(t.y >= FRANJA, t.s)); }));
+            clave(m.ve()).forEach((k) => { vistas[k] = 1; }); } while (m.pagina.rueda(40) && ++pasos < 1000);
+        assert(m.pagina.rueda(40) === false && m.pagina.rueda(-40) === true); while (m.pagina.rueda(-500)); assert.strictEqual(m.pagina.rueda(-40), false);
+        return Object.keys(vistas).length;
+    };
+    assert.strictEqual(recorre((cv) => cv.targets.map((q) => q.key)), 40);
+    const cv = m.ve(), { y, bar } = cv.scroll; assert(y > 50 && bar.h > 20 && bar.y >= y && bar.y + bar.h <= 516, 'barra para el mando');
+    cv.targets.forEach((q) => assert(q.h * ID8.scale >= 70, 'se puede tocar con el dedo'));
+    m.pagina.rueda(300); const donde = m.ve().targets[0].key; m.pagina.abre('s-20');
+    assert.strictEqual(recorre((c) => c.textos.filter((x) => /^\d+$/.test(x.s) && x.x < 0).map((x) => x.s)), 40);
+    m.pagina.atras(); assert.strictEqual(m.ve().targets[0].key, donde, 'la lista vuelve a donde estaba');
+    // si cabe todo no hay nada que recorrer
+    const poco = monta([sesion('s-1')]); assert(!poco.ve().scroll); assert.strictEqual(poco.pagina.rueda(40), false);
+});
+
 corre();
