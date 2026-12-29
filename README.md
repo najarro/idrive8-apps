@@ -51,6 +51,26 @@ Con ese temblor, 566 vueltas simuladas en los circuitos de la lista dan un error
 Todo se queda en el coche, en un máximo de 14 MB, y no se envía nada a internet. El CSV que copies a USB dice dónde has estado.
 RaceChrono es otra app, de otros autores; esta no tiene relación con ella.
 
+## Esfera M2
+
+![Esfera M2 en la vista normal del cuadro, vista previa hecha en un PC](capturas/esfera-m2-normal.png)
+
+Un cuentavueltas propio, con la marcha en grande, en el centro del cuadro que tiene delante el conductor. Las esferas de BMW, los testigos
+y los avisos siguen donde estaban: las apps solo pueden dibujar en el centro. Solo lee: no cambia nada en el coche.
+
+**Sin probar todavía en un coche.** Esta versión, la 0.1.0, es para ver cómo se comporta: trae un solo estilo, sin aceite ni turbo.
+Pruébala parado. [Qué hay que mirar](docs/superpowers/specs/2026-12-29-esfera-m2-design.md) está en el punto 9 del diseño.
+
+1. Con el coche parado, instala **Esfera M2** desde la Store. Con ella van *Cluster renderer*, el programa que dibuja en el cuadro, y
+   *Esfera M2 en el menú del cuadro*. *Cluster renderer* es de [otro autor](https://github.com/robertnisipeanu/idrive-apps) y tiene que estar en tus fuentes.
+2. Reinicia la pantalla desde la Store.
+3. En el menú de contenidos del cuadro elige **Esfera M2** o **Esfera M2 sin fondo**. La primera pone en negro lo que BMW dibuja en el centro.
+4. La página de la app dice cómo va: si está a la vista, si falta elegirla o si falta instalar algo.
+
+- **Si falta un dato, no se inventa:** sin revoluciones la aguja desaparece, y sin marcha sale «—».
+- **Carta de ajuste** (en Ajustes): una cuadrícula con números que enseña qué parte del dibujo se ve en cada vista. Solo sale con el coche
+  parado y la esfera a la vista, y se quita sola al moverte o al apagar.
+
 ## Sonda GPS
 
 ![Sonda GPS en el emulador, con datos de demostración](capturas/sonda-gps.png)
@@ -98,12 +118,15 @@ En la Store: **Fuentes → Añadir fuente**, escribe `najarro/idrive8-apps` y el
 | `apps/` | una carpeta por app; una nueva aparece sola en la Store |
 | `kit/` | piezas de [idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) (revisión `22643d8`), sin cambios |
 | `textos/` | Frases que le faltan al español del kit |
-| `tools/` | `compila.py` compila en el coche; `trae_kit.py` actualiza `kit/`; `hornea_letras.py` prepara la tipografía de una app; `hace_demo.js`, la tanda de demostración de M Race Chrono; `trazados_osm.js`, los trazados de sus pruebas |
-| `pruebas/` | `node pruebas/test_panel_m2.js`, `test_sonda_*.js` y `test_crono_*.js`. `repite.js` pasa por el cronómetro una sesión copiada a USB; con `--prueba`, las de «Probar fuera de circuito». `compara.js` pone sus tiempos junto a los de un Dragy Pro: [cómo se hace](docs/comparar-con-dragy.md). `dragy/abre.js` conecta un Dragy Pro a un PC con Bluetooth y dice si transmite lo que necesita la app |
+| `tools/` | `compila.py` compila en el coche; `trae_kit.py` actualiza `kit/`; `hornea_letras.py` prepara la tipografía de una app; `hace_demo.js`, la tanda de demostración de M Race Chrono; `trazados_osm.js`, los trazados de sus pruebas; `esfera-m2-cuadro/`, las entradas de Esfera M2 en el menú del cuadro |
+| `pruebas/` | `node pruebas/test_panel_m2.js`, `test_sonda_*.js`, `test_crono_*.js` y `test_esfera_*.js`. `captura_esfera.js` hace la vista previa del cuadro. `repite.js` pasa por el cronómetro una sesión copiada a USB; con `--prueba`, las de «Probar fuera de circuito». `compara.js` pone sus tiempos junto a los de un Dragy Pro: [cómo se hace](docs/comparar-con-dragy.md). `dragy/abre.js` conecta un Dragy Pro a un PC con Bluetooth y dice si transmite lo que necesita la app |
 
 ## Licencias
 `kit/` es de cauliflowermossgrape y colaboradores, con licencia MIT ([kit/LICENSE](kit/LICENSE)). También vienen de ese
 proyecto, con la misma licencia, `gearbox.js` (de Warm-Up) y `mhd.js` (de Live Adjustments), en `apps/panel_m2/`.
+`apps/esfera_m2/cluster_render_client.js` es de [cluster-render](https://github.com/robertnisipeanu/idrive-apps/tree/main/native/cluster-render),
+de Robert Nisipeanu, sin cambios y con licencia [MPL 2.0](https://www.mozilla.org/MPL/2.0/).
+
 La letra es Barlow Condensed, de The Barlow Project Authors, con licencia
 [SIL Open Font License 1.1](apps/panel_m2/letras/OFL.txt).
 

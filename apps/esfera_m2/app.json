@@ -1,0 +1,48 @@
+{
+  "id": "esfera_m2",
+  "title": "Esfera M2",
+  "description": "Un cuentavueltas propio con la marcha en grande en el centro del cuadro. Primera prueba: un estilo y una carta de ajuste. Solo lee.",
+  "version": "0.1.0",
+  "vendor": "custom",
+  "loggingId": "OAE2",
+  "iconGlyph": "EM2",
+  "mguHmi": ["ID8"],
+  "autostart": true,
+  "requires": { "idrive7-renderd": "2.1.15", "cluster-render": "0.9.13", "esfera-m2-cuadro": "0.1.0" },
+  "signals": {
+    "de.bmw.infrastructure.VehicleCondition": {
+      "_optional": "callarse al quitar el contacto (kit/runtime/condition.js)",
+      "VehicleCondition": "s",
+      "vehicleConditionNoCrc": "s"
+    },
+    "de.bmw.infotainment.vehicle.CDS": {
+      "_optional": "las revoluciones; sin ellas no hay aguja",
+      "statusEngineSpeed2": "rs"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "_optional": "saber si el coche está parado; sin ello no sale la carta de ajuste",
+      "statusCarSpeed2": "rs"
+    },
+    "de.bmw.infrastructure.VehicleInformation": {
+      "_optional": "la marcha de un automático",
+      "statusGearboxDrive": "s",
+      "DataPowerTrain2": "s"
+    },
+    "de.bmw.powertrain.Powertrain": {
+      "_optional": "la marcha que enseña el cuadro, la de un manual",
+      "dataDisplayGearboxSecure": "s"
+    },
+    "de.bmw.infotainment.displaydataserver.DisplayDataServer": {
+      "_optional": "la marcha de un manual, en los datos del cuadro",
+      "functionalLibraryData": "s"
+    }
+  },
+  "screens": [
+    { "name": "MAIN", "kind": "canvas", "title": "Esfera M2",
+      "buttons": [["BTN_SETTINGS", "Ajustes"]] }
+  ],
+  "settings": [
+    { "key": "carta", "label": "Carta de ajuste", "type": "choice", "default": "off",
+      "options": [["off", "No"], ["on", "Sí"]] }
+  ]
+}

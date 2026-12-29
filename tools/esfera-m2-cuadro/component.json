@@ -1,0 +1,14 @@
+{
+  "id": "esfera-m2-cuadro",
+  "kind": "tool",
+  "version": "0.1.0",
+  "title": "Esfera M2 en el menú del cuadro",
+  "description": "Añade Esfera M2 al menú de contenidos del cuadro. Es un archivo de ajustes de Cluster renderer: después de instalarlo hay que reiniciar la pantalla.",
+  "uninstallable": true,
+  "mguHmi": ["ID8"],
+  "requires": { "cluster-render": "0.9.13" },
+  "files": [
+    { "path": "cluster-render.d/esferam2.conf", "from": "cluster-render.d/esferam2.conf", "mode": "0644" }
+  ],
+  "restart": []
+}

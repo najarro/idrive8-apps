@@ -12,5 +12,13 @@
       "output": "dist/{id}@{version}.tgz",
       "shared": ["kit", "textos"]
     }
-  }
+  },
+  "components": [
+    {
+      "id": "esfera-m2-cuadro",
+      "kind": "tool",
+      "path": "tools/esfera-m2-cuadro",
+      "mguHmi": ["ID8"]
+    }
+  ]
 }
