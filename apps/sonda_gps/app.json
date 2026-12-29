@@ -1,8 +1,8 @@
 {
   "id": "sonda_gps",
   "title": "Sonda GPS",
-  "description": "Qué señales de GPS llegan en este coche y cuántas posiciones nuevas por segundo da cada una. Solo lee y no guarda dónde estás.",
-  "version": "0.1.0",
+  "description": "Qué señales de GPS llegan en este coche y cuántas posiciones nuevas por segundo da cada una. En otra pestaña, si su USB serviría para un adaptador Bluetooth. Solo lee y no guarda dónde estás.",
+  "version": "0.2.0",
   "vendor": "custom",
   "loggingId": "OAGP",
   "iconGlyph": "GPS",

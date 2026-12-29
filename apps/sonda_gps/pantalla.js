@@ -7,6 +7,7 @@
 const G = require('./kit/gauges');
 const { coma } = require('./sonda');
 
+const PESTANAS = ['GPS', 'USB'];
 const X = 40, ANCHO = 1520, FILA_Y = 146, FILA_H = 40, LETRA = 25;
 const VERDE = '#2fd27a', RAYA = '#232a35', RESALTE = '#ffffff14';
 // dónde acaba (derecha) o empieza (izquierda) cada columna
@@ -54,7 +55,7 @@ function fila(cv, t, f, i, mejor) {
 
 function pinta(cv, t, e, acciones) {
     cv.clear(t.bg);
-    G.frame(cv, t, ['Sonda GPS'], 0, e.demo ? [{ text: 'DEMO' }] : []);
+    G.frame(cv, t, PESTANAS, 0, e.demo ? [{ text: 'DEMO' }] : []);
     const w = 240, x2 = X + ANCHO - w, x1 = x2 - w - 16;
     G.button(cv, t, x1, 56, w, 46, 'Resultado en QR', acciones.qr);
     G.button(cv, t, x2, 56, w, 46, 'Empezar de cero', acciones.aCero);
@@ -72,4 +73,4 @@ function pinta(cv, t, e, acciones) {
     return cv;
 }
 
-module.exports = Object.assign(pinta, { SITUACION });
+module.exports = Object.assign(pinta, { SITUACION, PESTANAS, texto, X, ANCHO, VERDE, RAYA });

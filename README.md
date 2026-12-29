@@ -82,6 +82,13 @@ El receptor de la pantalla no tenía servicio, y las dos fuentes de los asistent
 La velocidad del coche llega 45 veces por segundo y se diferencia de la del GPS en menos de 0,5 km/h. Los formatos vienen de lo que
 otros han leído en pantallas con iDrive 7 y 8; en otro coche puede cambiar.
 
+![La pestaña USB en el emulador, con datos de demostración](capturas/sonda-usb.png)
+
+**La pestaña USB** dice si el coche dejaría que un programa usara un adaptador Bluetooth USB, que es lo que haría falta para
+[conectar un Dragy Pro](docs/superpowers/specs/2026-12-29-dragy-en-el-coche-design.md). Con la pestaña abierta, pon una memoria USB
+cualquiera en cada puerto, de uno en uno, y pulsa **Resultado en QR**. Solo mira: no abre la memoria, y el resultado no lleva nombres
+ni números de serie. Todavía no se ha probado en un coche.
+
 ## Instalar
 En la Store: **Fuentes → Añadir fuente**, escribe `najarro/idrive8-apps` y elige la rama `main`. Las apps aparecen en **Store**.
 
@@ -92,7 +99,7 @@ En la Store: **Fuentes → Añadir fuente**, escribe `najarro/idrive8-apps` y el
 | `kit/` | piezas de [idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) (revisión `22643d8`), sin cambios |
 | `textos/` | Frases que le faltan al español del kit |
 | `tools/` | `compila.py` compila en el coche; `trae_kit.py` actualiza `kit/`; `hornea_letras.py` prepara la tipografía de una app; `hace_demo.js`, la tanda de demostración de M Race Chrono; `trazados_osm.js`, los trazados de sus pruebas |
-| `pruebas/` | `node pruebas/test_panel_m2.js`, `test_sonda_gps.js` y `test_crono_*.js`. `repite.js` pasa por el cronómetro una sesión copiada a USB; con `--prueba`, las de «Probar fuera de circuito» |
+| `pruebas/` | `node pruebas/test_panel_m2.js`, `test_sonda_*.js` y `test_crono_*.js`. `repite.js` pasa por el cronómetro una sesión copiada a USB; con `--prueba`, las de «Probar fuera de circuito». `compara.js` pone sus tiempos junto a los de un Dragy Pro: [cómo se hace](docs/comparar-con-dragy.md). `dragy/abre.js` conecta un Dragy Pro a un PC con Bluetooth y dice si transmite lo que necesita la app |
 
 ## Licencias
 `kit/` es de cauliflowermossgrape y colaboradores, con licencia MIT ([kit/LICENSE](kit/LICENSE)). También vienen de ese
