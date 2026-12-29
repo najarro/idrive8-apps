@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dragy Pro en este PC</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="pagina.css">
+</head>
+<body>
+<p id="simulado" class="simulado" hidden>Dragy simulado: estos datos no son del tuyo.</p>
+<header>
+    <h1>Dragy Pro en este PC</h1>
+    <p>Comprueba si tu Dragy transmite lo que necesita M Race Chrono. Solo le saluda y le escucha: no cambia sus ajustes ni toca sus grabaciones.</p>
+</header>
+<main>
+    <section class="marcador" aria-label="Ritmo">
+        <p class="ritmo"><output id="hz" class="nada">0</output><span>posiciones<br>por segundo</span></p>
+        <button id="conecta" type="button">Conectar con el Dragy</button>
+        <p id="estado" class="estado" role="status">Enciende el Dragy y cierra su app en el móvil: solo admite una conexión.</p>
+        <p id="detalle" class="detalle" hidden></p>
+    </section>
+    <ol id="pasos" class="pasos" aria-label="Pasos de la conexión">
+        <li data-paso="elige">Elegir</li>
+        <li data-paso="conecta">Conectar</li>
+        <li data-paso="saluda">Saludar</li>
+        <li data-paso="recibe">Recibir</li>
+    </ol>
+    <section aria-labelledby="t-juicio">
+        <h2 id="t-juicio">Lo que necesita la app</h2>
+        <dl id="juicio" class="juicio"></dl>
+    </section>
+    <section aria-labelledby="t-resultado">
+        <h2 id="t-resultado">Resultado</h2>
+        <pre id="resultado">Aparece al conectar.</pre>
+        <button id="copia" type="button" class="segundo" disabled>Copiar resultado</button>
+        <p class="nota">No incluye dónde estás ni el número del aparato. Esta página no puede enviar nada fuera de este PC.</p>
+    </section>
+</main>
+<script src="dragy.js"></script>
+<script src="conexion.js"></script>
+<script src="falso.js"></script>
+<script src="pagina.js"></script>
+</body>
+</html>

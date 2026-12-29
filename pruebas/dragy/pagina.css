@@ -1,0 +1,57 @@
+/* los colores son los de M Race Chrono */
+:root {
+    color-scheme: dark;
+    --fondo: #0b0e13; --pieza: #141920; --raya: #2a303b;
+    --texto: #ffffff; --suave: #b9c4d6; --apagado: #8d96a5;
+    --azul: #2f6bff; --cielo: #62c8ff; --bien: #2fd27a; --mal: #ff4438; --falta: #ffb224;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--fondo); color: var(--texto); font: 1.0625rem/1.5 Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif; }
+header, main { max-width: 60rem; margin: 0 auto; padding: 0 1.5rem; }
+header { padding-top: 3rem; }
+h1 { margin: 0; font-size: 1.5rem; font-weight: 600; }
+header p { max-width: 38rem; margin: .5rem 0 0; color: var(--suave); }
+h2 { margin: 0 0 .75rem; font-size: 1rem; font-weight: 600; color: var(--suave); }
+main { display: grid; gap: 2.5rem; padding-bottom: 4rem; }
+
+.simulado { margin: 0; padding: .5rem 1.5rem; background: var(--falta); color: #1c222d; font-weight: 600; text-align: center; }
+
+.marcador { margin-top: 2rem; }
+.ritmo { display: flex; align-items: flex-end; gap: 1rem; margin: 0 0 1.5rem; }
+.ritmo output { min-width: 2ch; font-size: clamp(6rem, 22vw, 12rem); line-height: .8; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ritmo output.nada { color: var(--raya); }
+.ritmo span { color: var(--apagado); line-height: 1.25; }
+
+button { padding: .8rem 1.4rem; border: 0; border-radius: .4rem; background: var(--azul); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+button:hover { background: #4a7dff; }
+button:active { transform: translateY(1px); }
+button:focus-visible { outline: 3px solid var(--cielo); outline-offset: 3px; }
+button:disabled { background: var(--raya); color: var(--apagado); cursor: default; }
+.segundo { background: none; box-shadow: inset 0 0 0 1px var(--apagado); }
+.segundo:hover:not(:disabled) { background: var(--raya); }
+.segundo:disabled { box-shadow: none; }
+
+.estado { margin: 1rem 0 0; min-height: 1.5em; }
+.estado.mal { color: #ff8a82; }
+.detalle { margin: .25rem 0 0; color: var(--apagado); font-size: .9375rem; overflow-wrap: anywhere; }
+
+.pasos { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.pasos li { padding-top: .6rem; border-top: 4px solid var(--raya); color: var(--apagado); }
+.pasos li.hecho { border-color: var(--bien); color: var(--suave); }
+.pasos li.ahora { border-color: var(--cielo); color: var(--texto); }
+.pasos li.mal { border-color: var(--mal); color: var(--texto); }
+
+.juicio { margin: 0; border-top: 1px solid var(--raya); }
+.juicio div { display: grid; grid-template-columns: 11rem 6rem 1fr; gap: 1rem; padding: .8rem 0; border-bottom: 1px solid var(--raya); }
+.juicio dt { font-weight: 600; }
+.juicio dd { margin: 0; color: var(--suave); }
+.juicio .bien { color: var(--bien); } .juicio .mal { color: #ff8a82; } .juicio .falta { color: var(--falta); }
+
+pre { margin: 0 0 1rem; padding: 1rem 1.25rem; background: var(--pieza); border-radius: .4rem; color: var(--suave); font: .9375rem/1.6 Consolas, monospace; white-space: pre-wrap; }
+.nota { margin: .75rem 0 0; color: var(--apagado); font-size: .9375rem; }
+
+@media (max-width: 40rem) {
+    .juicio div { grid-template-columns: 1fr auto; gap: .1rem 1rem; }
+    .juicio dd:last-child { grid-column: 1 / -1; }
+}
