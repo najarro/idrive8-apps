@@ -15,20 +15,24 @@ const { app } = require('./comun');
 
 const CABECERA = 'hora,latitud,longitud,velocidad_kmh,vuelta';
 
-/** Las posiciones de ese texto, como las daría el GPS. */
-function lee(csv) {
-    const [cabecera, ...filas] = csv.trim().split(/\r?\n/);
+/** Las líneas de ese texto: { t, lat, lon, v, n }, n la vuelta. La primera y la última de cada vuelta son la meta. */
+function filas(csv) {
+    const [cabecera, ...lineas] = csv.trim().split(/\r?\n/);
     if (cabecera !== CABECERA) throw new Error('la cabecera no es ' + CABECERA);
-    const puntos = filas.map((l, i) => {
-        const [hora, lat, lon, kmh] = l.split(','), p = { t: Date.parse(hora), lat: Number(lat), lon: Number(lon), v: Number(kmh) / 3.6 };
+    return lineas.map((l, i) => {
+        const [hora, lat, lon, kmh, n] = l.split(','), p = { t: Date.parse(hora), lat: Number(lat), lon: Number(lon), v: Number(kmh) / 3.6, n: Number(n) };
         if (Object.keys(p).some((k) => !isFinite(p[k]))) throw new Error('la línea ' + (i + 2) + ' no se entiende: ' + l);
         return p;
     });
-    let odo = 0;
+}
+
+/** Las posiciones de ese texto, como las daría el GPS. */
+function lee(csv) {
+    const puntos = filas(csv); let odo = 0;
     // al final de una vuelta y al principio de la siguiente está el mismo punto, el de la meta
     return puntos.filter((p, i) => !i || p.t > puntos[i - 1].t).map((p, i, todos) => {
         if (i) odo += (p.v + todos[i - 1].v) / 2 * (p.t - todos[i - 1].t) / 1000;
-        return Object.assign({ odo, llego: p.t }, p);
+        return { odo, llego: p.t, t: p.t, lat: p.lat, lon: p.lon, v: p.v };
     });
 }
 
@@ -63,4 +67,4 @@ if (require.main === module) {
     if (demo) fs.writeFileSync(demo, JSON.stringify(paraDemo(fixes)) + '\n');
 }
 
-module.exports = { lee, pasa, paraDemo };
+module.exports = { filas, lee, pasa, paraDemo };

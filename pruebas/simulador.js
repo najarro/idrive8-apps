@@ -11,6 +11,7 @@
  *       boxes         [2]            vueltas que acaban en boxes: 240 s parado y carril a 55 km/h
  *       cortes        [[s, dura]]    segundos sin GPS
  *       hz 1, conHora true, reves false, t0 0
+ *       tiembla 0,5, deriva 1        metros que baila cada posición, y cuánto de la deriva lenta lleva
  *   viaje(puntos, kmh, semilla, t0)  por carretera, de un punto a otro
  *   quieto(lugar, segundos, semilla, t0)
  *
@@ -84,7 +85,7 @@ const alReves = (x) => { const r = x.r.slice().reverse(); return { r, v: velocid
 
 /** El GPS: va escribiendo una posición cada 1/hz segundos con su error. */
 function receptor(r, o, latLon) {
-    const cada = 1 / (o.hz || 1), cortes = o.cortes || [], t0 = o.t0 || 0, fixes = [];
+    const cada = 1 / (o.hz || 1), tiembla = o.tiembla === undefined ? 0.5 : o.tiembla, deriva = o.deriva === undefined ? 1 : o.deriva, cortes = o.cortes || [], t0 = o.t0 || 0, fixes = [];
     let sigue = cada * r(), bx = campana(r), by = campana(r), odo = 0, ultima = null;
     return {
         fixes,
@@ -93,7 +94,7 @@ function receptor(r, o, latLon) {
             while (sigue <= t + dt) {
                 const f = dt ? (sigue - t) / dt : 0, s = sigue;
                 bx += 0.15 * Math.sqrt(cada) * campana(r) - 0.01 * cada * bx; by += 0.15 * Math.sqrt(cada) * campana(r) - 0.01 * cada * by;
-                const q = latLon({ x: a.x + (b.x - a.x) * f + bx + 0.5 * campana(r), y: a.y + (b.y - a.y) * f + by + 0.5 * campana(r) });
+                const q = latLon({ x: a.x + (b.x - a.x) * f + deriva * bx + tiembla * campana(r), y: a.y + (b.y - a.y) * f + deriva * by + tiembla * campana(r) });
                 if (ultima) odo += (ultima.v + v) / 2 * (s - ultima.s) * ESCALA_ODO;
                 ultima = { v, s };
                 const t1 = t0 + s * 1000 + (o.conHora === false ? 100 * (r() - 0.5) : 0);
