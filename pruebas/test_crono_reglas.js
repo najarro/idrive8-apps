@@ -261,6 +261,17 @@ test('cronometro: la vuelta va de meta a meta y lleva su velocidad maxima', () =
     assert.strictEqual(r.vueltas[1].desde, v.desde + v.ms);
 });
 
+test('cronometro: con la meta justo encima de una posicion, ese instante se apunta una sola vez', () => {
+    // en un circuito recién aprendido pasa siempre: la meta es una de las posiciones
+    [[25, 25, 25, 25], [31, 28.3, 24.7, 20.1], [12.2, 17.9, 23.4, 27.7]].forEach((v) => {
+        const c = new Cronometro({ circuito: { lat: 40, lon: -3, rumbo: 90 }, reglas: PRUEBA });
+        v.forEach((ms, i) => c.posicion({ t: 5000.3 + i * 1000, lat: 40, lon: -3 + (i - 2) * 3e-4, v: ms, odo: i * 25.6 }));
+        const { puntos } = c.enCurso;
+        assert.strictEqual(puntos.length, 2, JSON.stringify(puntos.map((p) => p.t)));
+        cerca(puntos[0].x, 0, 1e-6); cerca(puntos[1].t, 1000, 0.001);
+    });
+});
+
 test('cronometro: una posicion repetida o con la hora hacia atras se ignora', () => {
     const p = pista('jarama'), { fixes } = tanda(p, { semilla: 2, vueltas: 2 }), sucias = [];
     fixes.forEach((f, i) => { sucias.push(f); if (i % 7 === 3) sucias.push(f, fixes[i - 2]); });

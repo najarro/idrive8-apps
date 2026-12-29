@@ -2,7 +2,7 @@
   "id": "m_race_chrono",
   "title": "M Race Chrono",
   "description": "Cronómetro de vueltas para circuito con el GPS del coche. Reconoce el circuito y guarda cada vuelta sin tocar nada. Solo lee.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "vendor": "custom",
   "loggingId": "OAMR",
   "iconGlyph": "MRC",

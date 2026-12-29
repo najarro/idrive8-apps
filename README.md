@@ -34,11 +34,19 @@ el circuito, abre la sesión al pasar por meta y guarda cada vuelta. Solo lee: n
 - **Probar fuera de circuito** (en Ajustes) sirve para comprobar en la calle que funciona, respetando los límites. Se quita solo
   al apagar el coche, igual que los datos de demostración.
 
-**Funciona en un M2 G87, probada una vez en la calle** con «Probar fuera de circuito»: aprendió sola el recorrido, contó la vuelta y
-comparó la siguiente en directo. Falta probarla en un circuito y comparar sus tiempos con los de otro cronómetro. La Sonda GPS ha
-medido en ese coche una posición por segundo con su hora; con ese ritmo, las simulaciones dan un error típico de 0,02 s por vuelta
-(0,05 s si faltara la hora). Cuántos metros se desvía cada posición no está medido: ahí la simulación usa un supuesto. No sustituye
-al cronometraje oficial.
+**Funciona en un M2 G87, probada dos veces en la calle** con «Probar fuera de circuito»: aprendió sola los recorridos, contó las vueltas
+y las comparó en directo. Falta probarla en un circuito y comparar sus tiempos con los de otro cronómetro.
+
+**Precisión**, con lo grabado en esas dos pruebas (diez minutos de posiciones):
+
+| Medido en el coche | |
+|---|---|
+| Posiciones | una por segundo, sin ningún corte, cada una con su hora |
+| Temblor de una posición a la siguiente | 0,1 a 0,2 m; un salto suelto de 2 m |
+| Tres vueltas al mismo recorrido, comparadas entre sí | cuadran a lo largo en 0,4 a 0,8 m |
+
+Con ese temblor, 566 vueltas simuladas en los circuitos de la lista dan un error típico de 0,02 s, y por debajo de unos 0,05 s en 95 de cada
+100. Eso dice que el GPS es estable, no que el tiempo sea exacto: lo dirá otro cronómetro. No sustituye al cronometraje oficial.
 
 Todo se queda en el coche, en un máximo de 14 MB, y no se envía nada a internet. El CSV que copies a USB dice dónde has estado.
 RaceChrono es otra app, de otros autores; esta no tiene relación con ella.
@@ -84,7 +92,7 @@ En la Store: **Fuentes → Añadir fuente**, escribe `najarro/idrive8-apps` y el
 | `kit/` | piezas de [idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) (revisión `22643d8`), sin cambios |
 | `textos/` | Frases que le faltan al español del kit |
 | `tools/` | `compila.py` compila en el coche; `trae_kit.py` actualiza `kit/`; `hornea_letras.py` prepara la tipografía de una app; `hace_demo.js`, la tanda de demostración de M Race Chrono; `trazados_osm.js`, los trazados de sus pruebas |
-| `pruebas/` | `node pruebas/test_panel_m2.js`, `test_sonda_gps.js` y `test_crono_*.js`. `repite.js` pasa por el cronómetro una sesión copiada a USB |
+| `pruebas/` | `node pruebas/test_panel_m2.js`, `test_sonda_gps.js` y `test_crono_*.js`. `repite.js` pasa por el cronómetro una sesión copiada a USB; con `--prueba`, las de «Probar fuera de circuito» |
 
 ## Licencias
 `kit/` es de cauliflowermossgrape y colaboradores, con licencia MIT ([kit/LICENSE](kit/LICENSE)). También vienen de ese

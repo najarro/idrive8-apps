@@ -20,6 +20,7 @@ const { plano, conMetros, cruce, cuadra, HUECO_MS } = require('./geo');
 const NORMAL = Object.freeze({ cruceKmh: 20, lentoKmh: 20, lentoMs: 5000, metaKmh: 80 });
 const PRUEBA = Object.freeze({ cruceKmh: 20, lentoKmh: 3, lentoMs: 30000, metaKmh: 0 });
 const KMH = 3.6;
+const MISMO_MS = 1;                          // la meta de un circuito aprendido es una de sus posiciones: no se apunta dos veces
 const VUELTA_M = 200;                        // con menos metros no es una vuelta: es el GPS, que baila parado junto a la meta
 
 class Cronometro {
@@ -45,7 +46,7 @@ class Cronometro {
         const puede = Math.max(a.v, b.v) * KMH >= r.cruceKmh && !(this.vuelta && b.odo - this.vuelta.puntos[0].odo < VUELTA_M);
         const ms = puede ? cruce(a, b, this.plano.meta) : null;
         const cerrada = ms === null ? null : this._cruza(a, b, ms);
-        if (this.vuelta) this._apunta(b);
+        if (this.vuelta && b.t - this.vuelta.desde >= MISMO_MS) this._apunta(b);
         return cerrada;
     }
 

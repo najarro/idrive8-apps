@@ -69,7 +69,7 @@ const huella = (dir) => fs.readdirSync(dir).sort().map((f) => { const p = path.j
 
 /* ---------------- app.json ---------------- */
 test('app.json: nombre, version, arranque solo y las señales que se escuchan, sin escribir nada', () => {
-    assert.deepStrictEqual([SPEC.id, SPEC.title, SPEC.version, SPEC.autostart, SPEC.mguHmi, SPEC.requires, SPEC.loggingId], ['m_race_chrono', 'M Race Chrono', '0.1.1', true, ['ID8'], { 'idrive7-renderd': '2.1.15' }, 'OAMR']);
+    assert.deepStrictEqual([SPEC.id, SPEC.title, SPEC.version, SPEC.autostart, SPEC.mguHmi, SPEC.requires, SPEC.loggingId], ['m_race_chrono', 'M Race Chrono', '0.1.2', true, ['ID8'], { 'idrive7-renderd': '2.1.15' }, 'OAMR']);
     ESCUCHA.concat({ iface: ESTADO, instancia: '1', miembros: ['VehicleCondition', 'vehicleConditionNoCrc'] }).forEach((e) => {
         const s = SPEC.signals[e.iface];
         assert(s && s._optional, e.iface); assert.strictEqual(s._instances || '1', e.instancia, e.iface);

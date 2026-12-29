@@ -3,6 +3,7 @@
 //   node pruebas/test_crono_tandas.js [parte del nombre]
 
 const assert = require('assert');
+const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { test, corre, cerca, app, percentil } = require('./comun');
@@ -283,9 +284,14 @@ test('por la calle no guarda nada, y lejos de los circuitos solo mira cada 30 se
     });
 });
 
+/** Tantas vueltas por las calles alrededor de un polígono, 1,2 km cada una. */
+const calles = (veces) => {
+    const lados = [[0, 0], [350, 0], [350, 250], [0, 250]], origen = G.plano({ lat: 41, lon: -3, rumbo: 0 });
+    return Array.from({ length: veces }).reduce((r) => r.concat(lados), []).map(([x, y]) => origen.latLon({ x, y }));
+};
+
 test('modo prueba: vale para la calle y no cuenta para nada mas', () => {
-    const lados = [[0, 0], [350, 0], [350, 250], [0, 250]], origen = G.plano({ lat: 41, lon: -3, rumbo: 0 }), manzana = [0, 1, 2, 3, 4].reduce((r) => r.concat(lados), []).map(([x, y]) => origen.latLon({ x, y }));
-    const m = monta({ prueba: true, pantalla: true }), t = viaje(manzana, 50, 1); m.da(t);
+    const m = monta({ prueba: true, pantalla: true }), t = viaje(calles(5), 50, 1); m.da(t);
     const [c] = m.almacen.circuitos(), [s] = m.almacen.sesiones();
     assert.deepStrictEqual([c.prueba, s.prueba, s.vueltas.length >= 2, m.estado().prueba], [true, true, true, true]);
     assert.deepStrictEqual([m.estado().record, m.almacen.trazados(c)], [null, []]);
@@ -323,6 +329,23 @@ test('repite.js: lo copiado a USB da las mismas vueltas', () => {
         assert.deepStrictEqual(sesiones.map((x) => [x.circuito, x.vueltas.length]), [['jarama', 4]]);
         sesiones[0].vueltas.forEach((v, i) => cerca(v.ms, s.vueltas[i + 1].ms, 40));
         assert.throws(() => lee('hola\n1,2'), /cabecera/); assert.throws(() => lee('hora,latitud,longitud,velocidad_kmh,vuelta\nx,y,z,1,1'), /línea 2/);
+    });
+});
+
+test('repite.js: una sesion de prueba solo sale con las reglas de prueba', () => {
+    const { lee, pasa } = require('./repite'), usb = app('usb'), salida = carpeta(), m = monta({ prueba: true, pantalla: true });
+    m.da(viaje(calles(6), 50, 1));
+    const [s] = m.almacen.sesiones(); assert(s.vueltas.length >= 3, String(s.vueltas.length));
+    return usb.copia(m.almacen, s, salida).then((r) => {
+        const archivo = path.join(salida, r.archivo), fixes = lee(fs.readFileSync(archivo, 'utf8'));
+        assert.deepStrictEqual(pasa(fixes).sesiones, []);
+        const [otra] = pasa(fixes, { prueba: true }).sesiones;
+        assert(otra.prueba && otra.vueltas.length >= s.vueltas.length - 2, JSON.stringify(otra));
+        otra.vueltas.forEach((v) => cerca(v.ms, s.vueltas[1].ms, 500));
+        const orden = (...mas) => execFileSync(process.execPath, [path.join(__dirname, 'repite.js'), archivo].concat(mas), { encoding: 'utf8' });
+        assert(/no sale ninguna vuelta.*--prueba/.test(orden())); assert(/aprendido: Circuito nuevo/.test(orden('--prueba')));
+        const demo = path.join(salida, 'demo.json'); orden('--demo', demo, '--prueba');
+        assert.strictEqual(JSON.parse(fs.readFileSync(demo, 'utf8')).fixes.length, fixes.length);
     });
 });
 
